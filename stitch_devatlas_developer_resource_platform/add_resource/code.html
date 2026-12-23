@@ -1,0 +1,315 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Workshop — DevAtlas Playground</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-cream': '#F6F1E7',
+        'paper-white': '#FFFDF8',
+        'newsprint': '#EDE6D8',
+        'ink-black': '#171614',
+        'muted-ink': '#57534B',
+        'deep-green': '#1E4D3B',
+        'tomato-red': '#C83E2B',
+        'mustard-yellow': '#E5A93B',
+        'muted-blue': '#436682',
+        'primary': '#1E4D3B',
+        'on-primary': '#FFFDF8',
+        'primary-container': '#DCECE3',
+        'on-primary-container': '#0B2E20',
+        'secondary': '#436682',
+        'on-secondary': '#FFFDF8',
+        'secondary-container': '#E2ECF3',
+        'on-secondary-container': '#1A3347',
+        'tomato': '#C83E2B',
+        'on-tomato': '#FFFDF8',
+        'tomato-container': '#FCE8E4',
+        'on-tomato-container': '#6E180D',
+        'mustard': '#E5A93B',
+        'on-mustard': '#171614',
+        'mustard-container': '#FBF0D4',
+        'on-mustard-container': '#3D2800',
+        'background': '#F6F1E7',
+        'on-background': '#171614',
+        'surface': '#FFFDF8',
+        'on-surface': '#171614',
+        'surface-sidebar': '#EDE6D8',
+        'on-surface-sidebar': '#171614',
+        'surface-muted': '#EDE6D8',
+        'on-surface-muted': '#57534B',
+        'outline': '#D8D0C1',
+        'outline-strong': '#171614',
+        'error': '#C83E2B',
+        'on-error': '#FFFDF8',
+        'error-container': '#FCE8E4',
+        'on-error-container': '#6E180D',
+        'warning': '#E5A93B',
+        'on-warning': '#171614',
+        'warning-container': '#FBF0D4',
+        'on-warning-container': '#3D2800',
+      },
+      borderRadius: {
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"DM Serif Display"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-editorial': ['36px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-serif': ['26px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-xs': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '110ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Space+Grotesk:wght@500;600;700&amp;family=DM+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .paper-bg { background-color: #F6F1E7; background-image: radial-gradient(#D4CBB8 1px, transparent 1px); background-size: 20px 20px; }
+    .ink-shadow { box-shadow: 3px 3px 0 #171614; }
+    .ink-shadow-sm { box-shadow: 2px 2px 0 #171614; }
+  </style>
+</head>
+<body class="paper-bg text-on-background font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Editorial Issue Strip -->
+  <div class="bg-surface-muted border-b border-outline-strong px-gutter-lg lg:px-gutter-xl py-1.5">
+    <div class="max-w-[1220px] mx-auto flex flex-wrap items-center justify-between gap-gutter-sm font-mono text-mono-xs text-on-surface-muted">
+      <div class="flex items-center gap-gutter-md">
+        <span class="text-on-surface font-medium">ISSUE NO. 48 · DEC 21, 2026</span>
+        <span class="hidden sm:inline">·</span>
+        <span class="hidden sm:inline">QUICK CAPTURE BENCH</span>
+      </div>
+      <div class="flex items-center gap-gutter-md tabular-nums">
+        <span>48 IN THE STASH</span>
+        <span>·</span>
+        <span>@erostova</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Magazine Masthead & Room Navigation -->
+  <header class="bg-surface border-b-2 border-outline-strong sticky top-0 z-30">
+    <div class="max-w-[1220px] mx-auto px-gutter-lg lg:px-gutter-xl h-[60px] flex items-center justify-between gap-gutter-md">
+      <a href="../overview-dashboard/OverviewDashboard.html" class="flex items-center gap-gutter-sm shrink-0">
+        <span class="w-3 h-3 rounded-full bg-tomato border border-outline-strong inline-block"></span>
+        <span class="font-display text-headline-serif text-on-surface tracking-tight">DEVATLAS</span>
+        <span class="hidden sm:inline font-mono text-mono-xs px-1.5 py-0.5 bg-mustard-container text-on-mustard-container border border-outline-strong rounded-xs">playground</span>
+      </a>
+
+      <nav aria-label="Room navigation" class="hidden lg:flex items-center gap-1">
+        <a href="../overview-dashboard/OverviewDashboard.html" class="px-gutter-md py-1.5 rounded-xs text-on-surface hover:bg-surface-muted border border-transparent hover:border-outline font-label text-label-lg transition-colors duration-state-change">My Space</a>
+        <a href="../all-resources/AllResources.html" class="px-gutter-md py-1.5 rounded-xs text-on-surface hover:bg-surface-muted border border-transparent hover:border-outline font-label text-label-lg transition-colors duration-state-change">The Stash</a>
+        <a href="../collections/Collections.html" class="px-gutter-md py-1.5 rounded-xs text-on-surface hover:bg-surface-muted border border-transparent hover:border-outline font-label text-label-lg transition-colors duration-state-change">Rabbit Holes</a>
+        <a href="../add-resource/AddResource.html" aria-current="page" class="px-gutter-md py-1.5 rounded-xs bg-primary text-on-primary border border-outline-strong ink-shadow-sm font-label text-label-lg">The Workshop</a>
+        <a href="../resource-details/ResourceDetails.html" class="px-gutter-md py-1.5 rounded-xs text-on-surface hover:bg-surface-muted border border-transparent hover:border-outline font-label text-label-lg transition-colors duration-state-change">Reading Corner</a>
+        <a href="../explore/Explore.html" class="px-gutter-md py-1.5 rounded-xs text-on-surface hover:bg-surface-muted border border-transparent hover:border-outline font-label text-label-lg transition-colors duration-state-change">The Wall</a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <a href="../all-resources/AllResources.html" class="px-gutter-md py-1.5 rounded-xs bg-surface-muted border border-outline-strong font-label text-label-md text-on-surface hover:bg-surface">
+          Back to Stash
+        </a>
+        <button type="button" onclick="toggleMobileNav()" aria-label="Toggle rooms menu" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-xs bg-surface-muted border border-outline-strong text-on-surface">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu</span>
+        </button>
+      </div>
+    </div>
+
+    <nav id="mobile-nav" aria-label="Mobile room navigation" class="hidden lg:hidden border-t border-outline-strong bg-surface px-gutter-lg py-gutter-md grid grid-cols-2 gap-gutter-sm">
+      <a href="../overview-dashboard/OverviewDashboard.html" class="px-gutter-md py-2 rounded-xs bg-surface-muted border border-outline font-label text-label-lg text-on-surface">My Space</a>
+      <a href="../all-resources/AllResources.html" class="px-gutter-md py-2 rounded-xs bg-surface-muted border border-outline font-label text-label-lg text-on-surface">The Stash</a>
+      <a href="../collections/Collections.html" class="px-gutter-md py-2 rounded-xs bg-surface-muted border border-outline font-label text-label-lg text-on-surface">Rabbit Holes</a>
+      <a href="../add-resource/AddResource.html" aria-current="page" class="px-gutter-md py-2 rounded-xs bg-primary text-on-primary border border-outline-strong font-label text-label-lg">The Workshop</a>
+      <a href="../resource-details/ResourceDetails.html" class="px-gutter-md py-2 rounded-xs bg-surface-muted border border-outline font-label text-label-lg text-on-surface">Reading Corner</a>
+      <a href="../explore/Explore.html" class="px-gutter-md py-2 rounded-xs bg-surface-muted border border-outline font-label text-label-lg text-on-surface">The Wall</a>
+    </nav>
+  </header>
+
+  <main class="flex-1 max-w-[1220px] w-full mx-auto px-gutter-lg lg:px-gutter-xl py-gutter-xl flex flex-col gap-gutter-xl">
+
+    <section class="flex flex-col gap-gutter-xs border-b-2 border-outline-strong pb-gutter-md">
+      <span class="font-mono text-mono-xs uppercase text-on-tomato-container tracking-wider">THE WORKSHOP // DROP &amp; CATALOG</span>
+      <h1 class="font-display text-headline-serif md:text-display-editorial text-on-background">Drop a link onto the bench.</h1>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+      <!-- Left 7 cols: Tactile Capture Form -->
+      <form onsubmit="saveSpecimen(event)" class="lg:col-span-7 bg-surface border-2 border-outline-strong rounded-sm p-gutter-xl ink-shadow flex flex-col gap-gutter-lg">
+
+        <div class="flex flex-col gap-1.5">
+          <label for="url-input" class="font-headline text-headline-sm text-on-surface">1. Paste URL</label>
+          <div class="flex gap-gutter-sm">
+            <input id="url-input" type="url" required oninput="syncSpecimen()" value="https://github.com/github/spec-kit" class="flex-1 rounded-xs border-2 border-outline-strong bg-background px-gutter-md py-2.5 font-mono text-mono-md text-on-surface focus:border-primary focus:ring-primary">
+            <button type="button" onclick="pasteDemo()" class="px-gutter-md py-2 rounded-xs bg-surface-muted border border-outline-strong font-mono text-mono-xs text-on-surface hover:bg-mustard-container shrink-0">Paste</button>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="title-input" class="font-headline text-headline-sm text-on-surface">2. Title</label>
+          <input id="title-input" type="text" required oninput="syncSpecimen()" value="github/spec-kit" class="w-full rounded-xs border border-outline-strong bg-background px-gutter-md py-2 font-body text-body-md text-on-surface focus:border-primary focus:ring-primary">
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="note-input" class="font-headline text-headline-sm text-on-surface">3. Quick Field Note</label>
+          <textarea id="note-input" rows="2" oninput="syncSpecimen()" class="w-full rounded-xs border border-outline-strong bg-background px-gutter-md py-2 font-body text-body-sm text-on-surface focus:border-primary focus:ring-primary">Looks promising for structuring technical specs before spinning up coding agents.</textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <div class="flex flex-col gap-1.5">
+            <label for="hole-select" class="font-label text-label-md text-on-surface">Rabbit Hole</label>
+            <select id="hole-select" onchange="syncSpecimen()" class="w-full rounded-xs border border-outline-strong bg-background px-gutter-md py-2 font-body text-body-sm text-on-surface focus:border-primary focus:ring-primary focus-visible:ring-2 focus-visible:ring-primary">
+              <option value="Agentic Coding" selected>Agentic Coding</option>
+              <option value="Full Stack Development">Full Stack Development</option>
+              <option value="AI Research">AI Research</option>
+              <option value="UI Engineering">UI Engineering</option>
+              <option value="Developer Productivity">Developer Productivity</option>
+            </select>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label for="status-select" class="font-label text-label-md text-on-surface">Stamp Status</label>
+            <select id="status-select" onchange="syncSpecimen()" class="w-full rounded-xs border border-outline-strong bg-background px-gutter-md py-2 font-body text-body-sm text-on-surface focus:border-primary focus:ring-primary focus-visible:ring-2 focus-visible:ring-primary">
+              <option value="Unfiled">Unfiled</option>
+              <option value="Evaluating" selected>Evaluating</option>
+              <option value="Keeper">Keeper</option>
+            </select>
+          </div>
+        </div>
+
+        <details class="border-t border-outline pt-gutter-md">
+          <summary class="cursor-pointer font-mono text-mono-xs text-on-surface-muted hover:text-on-surface select-none">+ Extra metadata (tags, next experiment)</summary>
+          <div class="mt-gutter-md flex flex-col gap-gutter-md">
+            <div class="flex flex-col gap-1">
+              <label for="next-input" class="font-label text-label-md text-on-surface">Next Experiment</label>
+              <input id="next-input" type="text" value="Test CLI init in a sandbox repo" class="w-full rounded-xs border border-outline-strong bg-background px-gutter-md py-1.5 font-body text-body-sm text-on-surface focus:border-primary focus:ring-primary">
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="tags-input" class="font-label text-label-md text-on-surface">Tags</label>
+              <input id="tags-input" type="text" value="spec-driven, cli, agents" class="w-full rounded-xs border border-outline-strong bg-background px-gutter-md py-1.5 font-mono text-mono-sm text-on-surface focus:border-primary focus:ring-primary focus-visible:ring-2 focus-visible:ring-primary">
+            </div>
+          </div>
+        </details>
+
+        <div class="flex items-center justify-between gap-gutter-md pt-gutter-sm border-t border-outline">
+          <span id="save-feedback" class="font-mono text-mono-xs text-primary"></span>
+          <button type="submit" class="px-gutter-xl py-2.5 rounded-xs bg-primary text-on-primary border-2 border-outline-strong ink-shadow-sm hover:-translate-x-0.5 hover:-translate-y-0.5 transition-transform duration-state-change font-label text-label-lg">
+            Save to The Stash
+          </button>
+        </div>
+
+      </form>
+
+      <!-- Right 5 cols: Live Specimen Catalog Card -->
+      <aside aria-label="Live Specimen Card" class="lg:col-span-5 flex flex-col gap-gutter-md">
+        <div class="bg-mustard-container border-2 border-outline-strong rounded-sm p-gutter-lg ink-shadow flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between border-b border-outline-strong pb-gutter-sm">
+            <span class="font-mono text-mono-xs uppercase text-on-mustard-container">SPECIMEN PREVIEW</span>
+            <span id="prev-status" class="px-2 py-0.5 rounded-xs bg-tomato text-on-tomato font-mono text-mono-xs">Evaluating</span>
+          </div>
+
+          <div class="bg-surface border border-outline-strong rounded-xs p-gutter-lg flex flex-col gap-gutter-sm">
+            <span id="prev-domain" class="font-mono text-mono-xs text-secondary">github.com</span>
+            <h2 id="prev-title" class="font-display text-headline-serif text-on-surface leading-tight">github/spec-kit</h2>
+            <p id="prev-note" class="font-body text-body-sm text-on-surface-muted">Looks promising for structuring technical specs before spinning up coding agents.</p>
+            <div class="pt-gutter-sm border-t border-outline flex items-center justify-between font-mono text-mono-xs text-on-surface-muted">
+              <span id="prev-hole">Agentic Coding</span>
+              <span>Stars: —</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <script>
+    function toggleMobileNav() {
+      document.getElementById('mobile-nav').classList.toggle('hidden');
+    }
+
+    function syncSpecimen() {
+      var url = document.getElementById('url-input').value.trim();
+      var title = document.getElementById('title-input').value.trim();
+      var note = document.getElementById('note-input').value.trim();
+      var hole = document.getElementById('hole-select').value;
+      var status = document.getElementById('status-select').value;
+      var domain = url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] || 'web';
+      document.getElementById('prev-domain').textContent = domain;
+      document.getElementById('prev-title').textContent = title || 'Untitled find';
+      document.getElementById('prev-note').textContent = note || 'No field note yet.';
+      document.getElementById('prev-hole').textContent = hole;
+      document.getElementById('prev-status').textContent = status;
+    }
+
+    function pasteDemo() {
+      document.getElementById('url-input').value = 'https://github.com/biomejs/biome';
+      document.getElementById('title-input').value = 'biomejs/biome';
+      document.getElementById('note-input').value = 'Fast Rust-based formatter and linter for TS/JS projects.';
+      syncSpecimen();
+    }
+
+    function saveSpecimen(e) {
+      e.preventDefault();
+      document.getElementById('save-feedback').textContent = 'Stamped & filed in The Stash!';
+    }
+  </script>
+
+
+</body></html>

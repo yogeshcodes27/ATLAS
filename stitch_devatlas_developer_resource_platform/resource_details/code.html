@@ -1,0 +1,413 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reading Corner — DevAtlas Playground</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-cream': '#F6F1E7',
+        'paper-white': '#FFFDF8',
+        'newsprint': '#EDE6D8',
+        'ink-black': '#171614',
+        'muted-ink': '#57534B',
+        'deep-green': '#1E4D3B',
+        'tomato-red': '#C83E2B',
+        'mustard-yellow': '#E5A93B',
+        'muted-blue': '#436682',
+        'primary': '#1E4D3B',
+        'on-primary': '#FFFDF8',
+        'primary-container': '#DCECE3',
+        'on-primary-container': '#0B2E20',
+        'secondary': '#436682',
+        'on-secondary': '#FFFDF8',
+        'secondary-container': '#E2ECF3',
+        'on-secondary-container': '#1A3347',
+        'tomato': '#C83E2B',
+        'on-tomato': '#FFFDF8',
+        'tomato-container': '#FCE8E4',
+        'on-tomato-container': '#6E180D',
+        'mustard': '#E5A93B',
+        'on-mustard': '#171614',
+        'mustard-container': '#FBF0D4',
+        'on-mustard-container': '#3D2800',
+        'background': '#F6F1E7',
+        'on-background': '#171614',
+        'surface': '#FFFDF8',
+        'on-surface': '#171614',
+        'surface-sidebar': '#EDE6D8',
+        'on-surface-sidebar': '#171614',
+        'surface-muted': '#EDE6D8',
+        'on-surface-muted': '#57534B',
+        'outline': '#D8D0C1',
+        'outline-strong': '#171614',
+        'error': '#C83E2B',
+        'on-error': '#FFFDF8',
+        'error-container': '#FCE8E4',
+        'on-error-container': '#6E180D',
+        'warning': '#E5A93B',
+        'on-warning': '#171614',
+        'warning-container': '#FBF0D4',
+        'on-warning-container': '#3D2800',
+      },
+      borderRadius: {
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"DM Serif Display"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-editorial': ['36px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-serif': ['26px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-xs': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '110ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Space+Grotesk:wght@500;600;700&amp;family=DM+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .paper-bg { background-color: #F6F1E7; background-image: radial-gradient(#D4CBB8 1px, transparent 1px); background-size: 20px 20px; }
+    .ink-shadow { box-shadow: 3px 3px 0 #171614; }
+    .ink-shadow-sm { box-shadow: 2px 2px 0 #171614; }
+  </style>
+</head>
+<body class="paper-bg text-on-background font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Editorial Issue Strip -->
+  <div class="bg-surface-muted border-b border-outline-strong px-gutter-lg lg:px-gutter-xl py-1.5">
+    <div class="max-w-[1220px] mx-auto flex flex-wrap items-center justify-between gap-gutter-sm font-mono text-mono-xs text-on-surface-muted">
+      <div class="flex items-center gap-gutter-md">
+        <span class="text-on-surface font-medium">ISSUE NO. 48 · DEC 21, 2026</span>
+        <span class="hidden sm:inline">·</span>
+        <span class="hidden sm:inline">FIELD JOURNAL ENTRY</span>
+      </div>
+      <div class="flex items-center gap-gutter-md tabular-nums">
+        <span>LAST OPENED TODAY, 09:42</span>
+        <span>·</span>
+        <span>@erostova</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Magazine Masthead & Room Navigation -->
+  <header class="bg-surface border-b-2 border-outline-strong sticky top-0 z-30">
+    <div class="max-w-[1220px] mx-auto px-gutter-lg lg:px-gutter-xl h-[60px] flex items-center justify-between gap-gutter-md">
+      <a href="../overview-dashboard/OverviewDashboard.html" class="flex items-center gap-gutter-sm shrink-0">
+        <span class="w-3 h-3 rounded-full bg-tomato border border-outline-strong inline-block"></span>
+        <span class="font-display text-headline-serif text-on-surface tracking-tight">DEVATLAS</span>
+        <span class="hidden sm:inline font-mono text-mono-xs px-1.5 py-0.5 bg-mustard-container text-on-mustard-container border border-outline-strong rounded-xs">playground</span>
+      </a>
+
+      <nav aria-label="Room navigation" class="hidden lg:flex items-center gap-1">
+        <a href="../overview-dashboard/OverviewDashboard.html" class="px-gutter-md py-1.5 rounded-xs text-on-surface hover:bg-surface-muted border border-transparent hover:border-outline font-label text-label-lg transition-colors duration-state-change">My Space</a>
+        <a href="../all-resources/AllResources.html" class="px-gutter-md py-1.5 rounded-xs text-on-surface hover:bg-surface-muted border border-transparent hover:border-outline font-label text-label-lg transition-colors duration-state-change">The Stash</a>
+        <a href="../collections/Collections.html" class="px-gutter-md py-1.5 rounded-xs text-on-surface hover:bg-surface-muted border border-transparent hover:border-outline font-label text-label-lg transition-colors duration-state-change">Rabbit Holes</a>
+        <a href="../add-resource/AddResource.html" class="px-gutter-md py-1.5 rounded-xs text-on-surface hover:bg-surface-muted border border-transparent hover:border-outline font-label text-label-lg transition-colors duration-state-change">The Workshop</a>
+        <a href="../resource-details/ResourceDetails.html" aria-current="page" class="px-gutter-md py-1.5 rounded-xs bg-secondary text-on-secondary border border-outline-strong ink-shadow-sm font-label text-label-lg">Reading Corner</a>
+        <a href="../explore/Explore.html" class="px-gutter-md py-1.5 rounded-xs text-on-surface hover:bg-surface-muted border border-transparent hover:border-outline font-label text-label-lg transition-colors duration-state-change">The Wall</a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <a href="https://github.com/modelcontextprotocol/servers" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded-xs bg-primary text-on-primary border border-outline-strong ink-shadow-sm hover:-translate-x-0.5 hover:-translate-y-0.5 transition-transform duration-state-change font-label text-label-lg">
+          <span>Open Original</span>
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">open_in_new</span>
+        </a>
+        <button type="button" onclick="toggleMobileNav()" aria-label="Toggle rooms menu" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-xs bg-surface-muted border border-outline-strong text-on-surface">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu</span>
+        </button>
+      </div>
+    </div>
+
+    <nav id="mobile-nav" aria-label="Mobile room navigation" class="hidden lg:hidden border-t border-outline-strong bg-surface px-gutter-lg py-gutter-md grid grid-cols-2 gap-gutter-sm">
+      <a href="../overview-dashboard/OverviewDashboard.html" class="px-gutter-md py-2 rounded-xs bg-surface-muted border border-outline font-label text-label-lg text-on-surface">My Space</a>
+      <a href="../all-resources/AllResources.html" class="px-gutter-md py-2 rounded-xs bg-surface-muted border border-outline font-label text-label-lg text-on-surface">The Stash</a>
+      <a href="../collections/Collections.html" class="px-gutter-md py-2 rounded-xs bg-surface-muted border border-outline font-label text-label-lg text-on-surface">Rabbit Holes</a>
+      <a href="../add-resource/AddResource.html" class="px-gutter-md py-2 rounded-xs bg-surface-muted border border-outline font-label text-label-lg text-on-surface">The Workshop</a>
+      <a href="../resource-details/ResourceDetails.html" aria-current="page" class="px-gutter-md py-2 rounded-xs bg-secondary text-on-secondary border border-outline-strong font-label text-label-lg">Reading Corner</a>
+      <a href="../explore/Explore.html" class="px-gutter-md py-2 rounded-xs bg-surface-muted border border-outline font-label text-label-lg text-on-surface">The Wall</a>
+    </nav>
+  </header>
+
+  <main class="flex-1 max-w-[1220px] w-full mx-auto px-gutter-lg lg:px-gutter-xl py-gutter-xl flex flex-col gap-gutter-xl">
+
+    <!-- Field Journal Header -->
+    <section class="bg-surface border-2 border-outline-strong rounded-sm p-gutter-xl ink-shadow flex flex-col gap-gutter-md">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+        <a href="../all-resources/AllResources.html" class="font-mono text-mono-xs text-on-surface-muted hover:text-on-surface">← Back to The Stash</a>
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" id="pin-btn" onclick="togglePin()" class="inline-flex items-center gap-1 px-gutter-md py-1 rounded-xs bg-tomato text-on-tomato border border-outline-strong font-mono text-mono-xs">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">push_pin</span>
+            <span id="pin-label">PINNED TO DESK</span>
+          </button>
+          <span class="px-2 py-1 rounded-xs bg-mustard-container text-on-mustard-container border border-outline-strong font-mono text-mono-xs">EVALUATING</span>
+        </div>
+      </div>
+
+      <h1 class="font-display text-headline-serif md:text-display-editorial text-on-background min-w-0 break-all">
+        modelcontextprotocol/servers
+      </h1>
+      <p class="font-body text-body-md text-on-surface-muted max-w-3xl">
+        Official Model Context Protocol reference servers and community implementations for local filesystem, PostgreSQL, Git, and memory integrations.
+      </p>
+
+      <div class="flex flex-wrap items-center gap-gutter-md pt-1">
+        <a href="https://github.com/modelcontextprotocol/servers" target="_blank" rel="noopener noreferrer" class="font-mono text-mono-sm text-secondary hover:underline break-all">
+          https://github.com/modelcontextprotocol/servers
+        </a>
+        <button type="button" onclick="copyUrl()" class="px-2 py-0.5 rounded-xs bg-surface-muted border border-outline-strong font-mono text-mono-xs text-on-surface hover:bg-mustard-container">
+          <span id="copy-label">Copy URL</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Asymmetric Journal Spread (8 cols Field Journal + 4 cols Catalog Card) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+      <!-- Left 8 cols: Next Experiment, Field Notes & Marginalia, Spec Sheet -->
+      <div class="lg:col-span-8 flex flex-col gap-gutter-xl min-w-0">
+
+        <!-- Next Experiment (Mustard Sticky Strip) -->
+        <section class="bg-mustard-container border-2 border-outline-strong rounded-sm p-gutter-md flex items-center gap-gutter-md">
+          <input id="next-chk" type="checkbox" onchange="toggleNext()" class="rounded-xs border-2 border-outline-strong text-primary focus:ring-primary shrink-0">
+          <div class="flex-1 min-w-0">
+            <span class="font-mono text-mono-xs uppercase text-on-mustard-container block">NEXT EXPERIMENT</span>
+            <p id="next-txt" class="font-body text-body-md text-on-mustard-container">
+              Benchmark filesystem &amp; postgres MCP servers against local Claude Code setup and measure stdio latency.
+            </p>
+          </div>
+        </section>
+
+        <!-- Field Notes & Marginalia -->
+        <section class="bg-surface border-2 border-outline-strong rounded-sm flex flex-col">
+          <div class="px-gutter-lg py-gutter-md border-b-2 border-outline-strong bg-surface-muted flex items-center justify-between">
+            <h2 class="font-headline text-headline-md text-on-surface">Field Notes &amp; Marginalia</h2>
+            <span class="font-mono text-mono-xs text-on-surface-muted">2 journal entries</span>
+          </div>
+
+          <div id="notes-list" class="divide-y divide-outline">
+            <article class="p-gutter-lg flex flex-col gap-1.5">
+              <div class="flex items-center justify-between font-mono text-mono-xs text-on-surface-muted">
+                <span>Dec 20, 2026 · 14:18</span>
+                <span class="px-1.5 py-0.5 bg-surface-muted border border-outline rounded-xs">postgres-server</span>
+              </div>
+              <p class="font-body text-body-md text-on-surface text-balance">
+                Read-only SQL mode works cleanly via <code class="font-mono text-mono-sm bg-surface-muted px-1 py-0.5 border border-outline rounded-xs">npx @modelcontextprotocol/server-postgres</code>. Needs explicit schema allowlist before pointing at staging DBs.
+              </p>
+            </article>
+            <article class="p-gutter-lg flex flex-col gap-1.5">
+              <div class="flex items-center justify-between font-mono text-mono-xs text-on-surface-muted">
+                <span>Dec 14, 2026 · 09:30</span>
+                <span class="px-1.5 py-0.5 bg-surface-muted border border-outline rounded-xs">initial-capture</span>
+              </div>
+              <p class="font-body text-body-md text-on-surface">
+                Good reference implementation for stdio transport and structured JSON-RPC error codes. Compare tool schema definitions with our internal CLI wrapper.
+              </p>
+            </article>
+          </div>
+
+          <form onsubmit="addNote(event)" class="p-gutter-lg bg-surface-muted border-t-2 border-outline-strong flex flex-col gap-gutter-sm">
+            <label for="note-box" class="sr-only">Jot a field note</label>
+            <textarea id="note-box" rows="2" placeholder="Jot a field note, command snippet, or observation..." class="w-full rounded-xs border border-outline-strong bg-surface px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface focus:border-primary focus:ring-primary"></textarea>
+            <div class="flex justify-end">
+              <button type="submit" class="px-gutter-lg py-1.5 rounded-xs bg-primary text-on-primary border border-outline-strong font-label text-label-md hover:bg-on-primary-container">
+                + Jot Note
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Source Spec Sheet (Zero fabricated stars/forks) -->
+        <section class="bg-surface border-2 border-outline-strong rounded-sm flex flex-col">
+          <div class="px-gutter-lg py-gutter-md border-b-2 border-outline-strong bg-surface-muted flex items-center justify-between">
+            <h2 class="font-headline text-headline-md text-on-surface">Repository Spec Sheet</h2>
+            <span class="font-mono text-mono-xs text-on-surface-muted">github.com</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-outline border-b border-outline">
+            <div class="p-gutter-md min-w-0">
+              <span class="font-mono text-mono-xs text-on-surface-muted block">OWNER</span>
+              <span class="font-mono text-mono-sm text-on-surface truncate block">modelcontextprotocol</span>
+            </div>
+            <div class="p-gutter-md">
+              <span class="font-mono text-mono-xs text-on-surface-muted block">LANGUAGE</span>
+              <span class="font-mono text-mono-sm text-on-surface block">TypeScript</span>
+            </div>
+            <div class="p-gutter-md col-span-2 sm:col-span-1">
+              <span class="font-mono text-mono-xs text-on-surface-muted block">LATEST UPDATE</span>
+              <span class="font-mono text-mono-sm text-on-surface tabular-nums block">2026-12-18</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 divide-x divide-outline">
+            <div class="p-gutter-md">
+              <span class="font-mono text-mono-xs text-on-surface-muted block">LICENSE</span>
+              <span class="font-mono text-mono-sm text-on-surface block">MIT</span>
+            </div>
+            <div class="p-gutter-md">
+              <span class="font-mono text-mono-xs text-on-surface-muted block">STARS</span>
+              <span class="font-mono text-mono-sm text-on-surface-muted block">—</span>
+            </div>
+            <div class="p-gutter-md">
+              <span class="font-mono text-mono-xs text-on-surface-muted block">FORKS</span>
+              <span class="font-mono text-mono-sm text-on-surface-muted block">—</span>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Right 4 cols: Library Catalog Card -->
+      <aside class="lg:col-span-4 bg-surface border-2 border-outline-strong rounded-sm p-gutter-lg ink-shadow flex flex-col gap-gutter-lg">
+        <span class="font-mono text-mono-xs uppercase text-on-surface-muted border-b border-outline pb-gutter-xs">CATALOG CARD</span>
+
+        <div class="flex flex-col gap-1">
+          <label for="status-select" class="font-label text-label-md text-on-surface">Status Stamp</label>
+          <select id="status-select" class="w-full rounded-xs border border-outline-strong bg-background px-gutter-sm py-1.5 font-body text-body-sm text-on-surface focus:border-primary focus:ring-primary">
+            <option value="inbox">Unfiled</option>
+            <option value="evaluating" selected>Evaluating</option>
+            <option value="active">Keeper</option>
+            <option value="archived">Archived</option>
+          </select>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-md text-on-surface">Spark / Usefulness</span>
+            <span id="rating-readout" class="font-mono text-mono-xs text-primary tabular-nums">4 / 5</span>
+          </div>
+          <div class="grid grid-cols-5 gap-1">
+            <button type="button" onclick="setSpark(1)" data-r="1" class="spark-btn py-1 rounded-xs border border-outline-strong bg-primary-container text-on-primary-container font-mono text-mono-xs">1</button>
+            <button type="button" onclick="setSpark(2)" data-r="2" class="spark-btn py-1 rounded-xs border border-outline-strong bg-primary-container text-on-primary-container font-mono text-mono-xs">2</button>
+            <button type="button" onclick="setSpark(3)" data-r="3" class="spark-btn py-1 rounded-xs border border-outline-strong bg-primary-container text-on-primary-container font-mono text-mono-xs">3</button>
+            <button type="button" onclick="setSpark(4)" data-r="4" class="spark-btn py-1 rounded-xs border border-outline-strong bg-primary-container text-on-primary-container font-mono text-mono-xs">4</button>
+            <button type="button" onclick="setSpark(5)" data-r="5" class="spark-btn py-1 rounded-xs border border-outline-strong bg-surface-muted text-on-surface font-mono text-mono-xs">5</button>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5 pt-gutter-sm border-t border-outline">
+          <span class="font-label text-label-md text-on-surface">Rabbit Holes</span>
+          <div class="flex flex-wrap gap-1.5">
+            <a href="../collections/Collections.html" class="px-2 py-1 rounded-xs bg-primary-container text-on-primary-container border border-outline-strong font-mono text-mono-xs">Agentic Coding</a>
+            <a href="../collections/Collections.html" class="px-2 py-1 rounded-xs bg-surface-muted border border-outline-strong font-mono text-mono-xs text-on-surface">Open Source</a>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5 pt-gutter-sm border-t border-outline">
+          <span class="font-label text-label-md text-on-surface">Tags</span>
+          <div class="flex flex-wrap gap-1.5 font-mono text-mono-xs">
+            <span class="px-2 py-0.5 bg-surface-muted border border-outline rounded-xs">#mcp</span>
+            <span class="px-2 py-0.5 bg-surface-muted border border-outline rounded-xs">#typescript</span>
+            <span class="px-2 py-0.5 bg-surface-muted border border-outline rounded-xs">#stdio</span>
+          </div>
+        </div>
+
+        <div class="pt-gutter-sm border-t border-outline flex flex-col gap-gutter-xs font-mono text-mono-xs">
+          <div class="flex justify-between"><span class="text-on-surface-muted">Saved</span><span>2026-12-14</span></div>
+          <div class="flex justify-between"><span class="text-on-surface-muted">Last opened</span><span>Today, 09:42</span></div>
+        </div>
+      </aside>
+
+    </div>
+
+  </main>
+
+  <script>
+    function toggleMobileNav() {
+      document.getElementById('mobile-nav').classList.toggle('hidden');
+    }
+
+    var pinned = true;
+    function togglePin() {
+      pinned = !pinned;
+      document.getElementById('pin-label').textContent = pinned ? 'PINNED TO DESK' : 'PIN TO DESK';
+    }
+
+    function copyUrl() {
+      if (navigator.clipboard) navigator.clipboard.writeText('https://github.com/modelcontextprotocol/servers').catch(function(){});
+      document.getElementById('copy-label').textContent = 'Copied!';
+      setTimeout(function() { document.getElementById('copy-label').textContent = 'Copy URL'; }, 1500);
+    }
+
+    function toggleNext() {
+      document.getElementById('next-txt').classList.toggle('line-through');
+    }
+
+    function addNote(e) {
+      e.preventDefault();
+      var box = document.getElementById('note-box');
+      var v = box.value.trim();
+      if (!v) return;
+      var el = document.createElement('article');
+      el.className = 'p-gutter-lg flex flex-col gap-1.5';
+      el.innerHTML = '<div class="flex items-center justify-between font-mono text-mono-xs text-primary"><span>Just now</span><span class="px-1.5 py-0.5 bg-surface-muted border border-outline rounded-xs text-on-surface">marginalia</span></div><p class="font-body text-body-md text-on-surface"></p>';
+      el.querySelector('p').textContent = v;
+      document.getElementById('notes-list').prepend(el);
+      box.value = '';
+    }
+
+    function setSpark(n) {
+      document.getElementById('rating-readout').textContent = n + ' / 5';
+      document.querySelectorAll('.spark-btn').forEach(function(b) {
+        var r = parseInt(b.getAttribute('data-r'), 10);
+        b.className = r <= n
+          ? 'spark-btn py-1 rounded-xs border border-outline-strong bg-primary text-on-primary font-mono text-mono-xs'
+          : 'spark-btn py-1 rounded-xs border border-outline-strong bg-surface-muted text-on-surface font-mono text-mono-xs';
+      });
+    }
+  </script>
+
+
+</body></html>

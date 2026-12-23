@@ -1,0 +1,399 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Stash — DevAtlas Playground</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-cream': '#F6F1E7',
+        'paper-white': '#FFFDF8',
+        'newsprint': '#EDE6D8',
+        'ink-black': '#171614',
+        'muted-ink': '#57534B',
+        'deep-green': '#1E4D3B',
+        'tomato-red': '#C83E2B',
+        'mustard-yellow': '#E5A93B',
+        'muted-blue': '#436682',
+        'primary': '#1E4D3B',
+        'on-primary': '#FFFDF8',
+        'primary-container': '#DCECE3',
+        'on-primary-container': '#0B2E20',
+        'secondary': '#436682',
+        'on-secondary': '#FFFDF8',
+        'secondary-container': '#E2ECF3',
+        'on-secondary-container': '#1A3347',
+        'tomato': '#C83E2B',
+        'on-tomato': '#FFFDF8',
+        'tomato-container': '#FCE8E4',
+        'on-tomato-container': '#6E180D',
+        'mustard': '#E5A93B',
+        'on-mustard': '#171614',
+        'mustard-container': '#FBF0D4',
+        'on-mustard-container': '#3D2800',
+        'background': '#F6F1E7',
+        'on-background': '#171614',
+        'surface': '#FFFDF8',
+        'on-surface': '#171614',
+        'surface-sidebar': '#EDE6D8',
+        'on-surface-sidebar': '#171614',
+        'surface-muted': '#EDE6D8',
+        'on-surface-muted': '#57534B',
+        'outline': '#D8D0C1',
+        'outline-strong': '#171614',
+        'error': '#C83E2B',
+        'on-error': '#FFFDF8',
+        'error-container': '#FCE8E4',
+        'on-error-container': '#6E180D',
+        'warning': '#E5A93B',
+        'on-warning': '#171614',
+        'warning-container': '#FBF0D4',
+        'on-warning-container': '#3D2800',
+      },
+      borderRadius: {
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"DM Serif Display"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-editorial': ['36px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-serif': ['26px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-xs': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '110ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Space+Grotesk:wght@500;600;700&amp;family=DM+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .paper-bg { background-color: #F6F1E7; background-image: radial-gradient(#D4CBB8 1px, transparent 1px); background-size: 20px 20px; }
+    .ink-shadow { box-shadow: 3px 3px 0 #171614; }
+    .ink-shadow-sm { box-shadow: 2px 2px 0 #171614; }
+  </style>
+</head>
+<body class="paper-bg text-on-background font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Editorial Issue Strip -->
+  <div class="bg-surface-muted border-b border-outline-strong px-gutter-lg lg:px-gutter-xl py-1.5">
+    <div class="max-w-[1220px] mx-auto flex flex-wrap items-center justify-between gap-gutter-sm font-mono text-mono-xs text-on-surface-muted">
+      <div class="flex items-center gap-gutter-md">
+        <span class="text-on-surface font-medium">ISSUE NO. 48 · DEC 21, 2026</span>
+        <span class="hidden sm:inline">·</span>
+        <span class="hidden sm:inline">CURATED ARCHIVE</span>
+      </div>
+      <div class="flex items-center gap-gutter-md tabular-nums">
+        <span>48 IN THE STASH</span>
+        <span>·</span>
+        <span class="text-on-tomato-container font-medium">5 PINNED</span>
+        <span>·</span>
+        <span>@erostova</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Magazine Masthead & Room Navigation -->
+  <header class="bg-surface border-b-2 border-outline-strong sticky top-0 z-30">
+    <div class="max-w-[1220px] mx-auto px-gutter-lg lg:px-gutter-xl h-[60px] flex items-center justify-between gap-gutter-md">
+      <a href="../overview-dashboard/OverviewDashboard.html" class="flex items-center gap-gutter-sm shrink-0">
+        <span class="w-3 h-3 rounded-full bg-tomato border border-outline-strong inline-block"></span>
+        <span class="font-display text-headline-serif text-on-surface tracking-tight">DEVATLAS</span>
+        <span class="hidden sm:inline font-mono text-mono-xs px-1.5 py-0.5 bg-mustard-container text-on-mustard-container border border-outline-strong rounded-xs">playground</span>
+      </a>
+
+      <nav aria-label="Room navigation" class="hidden lg:flex items-center gap-1">
+        <a href="../overview-dashboard/OverviewDashboard.html" class="px-gutter-md py-1.5 rounded-xs text-on-surface hover:bg-surface-muted border border-transparent hover:border-outline font-label text-label-lg transition-colors duration-state-change">My Space</a>
+        <a href="../all-resources/AllResources.html" aria-current="page" class="px-gutter-md py-1.5 rounded-xs bg-primary text-on-primary border border-outline-strong ink-shadow-sm font-label text-label-lg">The Stash</a>
+        <a href="../collections/Collections.html" class="px-gutter-md py-1.5 rounded-xs text-on-surface hover:bg-surface-muted border border-transparent hover:border-outline font-label text-label-lg transition-colors duration-state-change">Rabbit Holes</a>
+        <a href="../add-resource/AddResource.html" class="px-gutter-md py-1.5 rounded-xs text-on-surface hover:bg-surface-muted border border-transparent hover:border-outline font-label text-label-lg transition-colors duration-state-change">The Workshop</a>
+        <a href="../resource-details/ResourceDetails.html" class="px-gutter-md py-1.5 rounded-xs text-on-surface hover:bg-surface-muted border border-transparent hover:border-outline font-label text-label-lg transition-colors duration-state-change">Reading Corner</a>
+        <a href="../explore/Explore.html" class="px-gutter-md py-1.5 rounded-xs text-on-surface hover:bg-surface-muted border border-transparent hover:border-outline font-label text-label-lg transition-colors duration-state-change">The Wall</a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <a href="../add-resource/AddResource.html" class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded-xs bg-tomato text-on-tomato border border-outline-strong ink-shadow-sm hover:-translate-x-0.5 hover:-translate-y-0.5 transition-transform duration-state-change font-label text-label-lg">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+          <span>Drop a Link</span>
+        </a>
+        <button type="button" onclick="toggleMobileNav()" aria-label="Toggle rooms menu" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-xs bg-surface-muted border border-outline-strong text-on-surface">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu</span>
+        </button>
+      </div>
+    </div>
+
+    <nav id="mobile-nav" aria-label="Mobile room navigation" class="hidden lg:hidden border-t border-outline-strong bg-surface px-gutter-lg py-gutter-md grid grid-cols-2 gap-gutter-sm">
+      <a href="../overview-dashboard/OverviewDashboard.html" class="px-gutter-md py-2 rounded-xs bg-surface-muted border border-outline font-label text-label-lg text-on-surface">My Space</a>
+      <a href="../all-resources/AllResources.html" aria-current="page" class="px-gutter-md py-2 rounded-xs bg-primary text-on-primary border border-outline-strong font-label text-label-lg">The Stash</a>
+      <a href="../collections/Collections.html" class="px-gutter-md py-2 rounded-xs bg-surface-muted border border-outline font-label text-label-lg text-on-surface">Rabbit Holes</a>
+      <a href="../add-resource/AddResource.html" class="px-gutter-md py-2 rounded-xs bg-surface-muted border border-outline font-label text-label-lg text-on-surface">The Workshop</a>
+      <a href="../resource-details/ResourceDetails.html" class="px-gutter-md py-2 rounded-xs bg-surface-muted border border-outline font-label text-label-lg text-on-surface">Reading Corner</a>
+      <a href="../explore/Explore.html" class="px-gutter-md py-2 rounded-xs bg-surface-muted border border-outline font-label text-label-lg text-on-surface">The Wall</a>
+    </nav>
+  </header>
+
+  <main class="flex-1 max-w-[1220px] w-full mx-auto px-gutter-lg lg:px-gutter-xl py-gutter-xl flex flex-col gap-gutter-xl">
+
+    <!-- Shelf Header -->
+    <section class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md border-b-2 border-outline-strong pb-gutter-lg">
+      <div class="flex flex-col gap-gutter-xs">
+        <span class="font-mono text-mono-xs uppercase text-primary tracking-wider">THE STASH // CURATED COLLECTION</span>
+        <h1 class="font-display text-headline-serif md:text-display-editorial text-on-background">Every link worth keeping.</h1>
+      </div>
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <div class="relative">
+          <span class="material-symbols-outlined text-[17px] text-on-surface-muted absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+          <input id="stash-search" type="search" oninput="filterStash()" placeholder="Search titles, domains, notes..." class="w-64 pl-9 pr-3 py-1.5 rounded-xs border border-outline-strong bg-surface font-body text-body-sm text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-primary">
+        </div>
+        <div class="inline-flex rounded-xs border border-outline-strong bg-surface overflow-hidden" role="group" aria-label="View mode">
+          <button type="button" id="btn-grid" onclick="setView(&#39;grid&#39;)" class="px-gutter-md py-1.5 bg-primary text-on-primary font-mono text-mono-xs">Shelf</button>
+          <button type="button" id="btn-list" onclick="setView(&#39;list&#39;)" class="px-gutter-md py-1.5 bg-surface text-on-surface hover:bg-surface-muted font-mono text-mono-xs">Index</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sticker Filter Strip -->
+    <section class="flex flex-wrap items-center justify-between gap-gutter-sm">
+      <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by kind">
+        <button type="button" onclick="setKind(&#39;all&#39;, this)" class="kind-pill px-gutter-md py-1 rounded-xs border border-outline-strong bg-ink-black text-surface font-mono text-mono-xs">All (8)</button>
+        <button type="button" onclick="setKind(&#39;pinned&#39;, this)" class="kind-pill px-gutter-md py-1 rounded-xs border border-outline-strong bg-mustard-container text-on-mustard-container font-mono text-mono-xs hover:bg-mustard">Pinned ★</button>
+        <button type="button" onclick="setKind(&#39;repo&#39;, this)" class="kind-pill px-gutter-md py-1 rounded-xs border border-outline-strong bg-surface text-on-surface font-mono text-mono-xs hover:bg-surface-muted">GitHub Repos</button>
+        <button type="button" onclick="setKind(&#39;tool&#39;, this)" class="kind-pill px-gutter-md py-1 rounded-xs border border-outline-strong bg-surface text-on-surface font-mono text-mono-xs hover:bg-surface-muted">Tools</button>
+        <button type="button" onclick="setKind(&#39;paper&#39;, this)" class="kind-pill px-gutter-md py-1 rounded-xs border border-outline-strong bg-surface text-on-surface font-mono text-mono-xs hover:bg-surface-muted">Papers</button>
+        <button type="button" onclick="setKind(&#39;ui&#39;, this)" class="kind-pill px-gutter-md py-1 rounded-xs border border-outline-strong bg-surface text-on-surface font-mono text-mono-xs hover:bg-surface-muted">UI &amp; Type</button>
+      </div>
+      <span id="stash-count" class="font-mono text-mono-xs text-on-surface-muted tabular-nums">Showing 8 items</span>
+    </section>
+
+    <!-- Curated Shelf Grid (Non-uniform spine-coded zine cards) -->
+    <section id="stash-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg">
+
+      <!-- Card 1: Pinned + Deep Green Spine -->
+      <article data-kind="repo" data-pinned="true" class="stash-card bg-surface border-2 border-outline-strong border-l-[6px] border-l-primary rounded-sm p-gutter-lg ink-shadow-sm flex flex-col justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="px-1.5 py-0.5 rounded-xs bg-tomato text-on-tomato font-mono text-mono-xs">PINNED</span>
+            <span class="font-mono text-mono-xs text-on-surface-muted">github.com</span>
+          </div>
+          <a href="../resource-details/ResourceDetails.html" class="font-display text-headline-serif text-on-surface hover:text-primary leading-tight break-all">modelcontextprotocol/servers</a>
+          <p class="font-body text-body-sm text-on-surface-muted">Official MCP reference servers for local filesystem, PostgreSQL, and Git tool integrations.</p>
+        </div>
+        <div class="pt-gutter-sm border-t border-outline flex items-center justify-between gap-gutter-sm">
+          <span class="px-2 py-0.5 rounded-xs bg-mustard-container text-on-mustard-container font-mono text-mono-xs">Evaluating</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="togglePinCard(this)" aria-label="Toggle pin" class="text-tomato hover:text-on-surface"><span class="material-symbols-outlined text-[17px]" aria-hidden="true">push_pin</span></button>
+            <a href="https://github.com/modelcontextprotocol/servers" target="_blank" rel="noopener noreferrer" aria-label="Open external link" class="text-on-surface hover:text-primary"><span class="material-symbols-outlined text-[17px]" aria-hidden="true">open_in_new</span></a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 2: Muted Blue Spine (Paper) -->
+      <article data-kind="paper" data-pinned="false" class="stash-card bg-surface border-2 border-outline-strong border-l-[6px] border-l-secondary rounded-sm p-gutter-lg flex flex-col justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="px-1.5 py-0.5 rounded-xs bg-secondary-container text-on-secondary-container font-mono text-mono-xs">PAPER</span>
+            <span class="font-mono text-mono-xs text-on-surface-muted">arxiv.org</span>
+          </div>
+          <a href="../resource-details/ResourceDetails.html" class="font-display text-headline-serif text-on-surface hover:text-secondary leading-tight">FlashAttention-3</a>
+          <p class="font-body text-body-sm text-on-surface-muted">Hopper GPU asynchronous tensor-core overlap &amp; FP8 block quantization for long-context inference.</p>
+        </div>
+        <div class="pt-gutter-sm border-t border-outline flex items-center justify-between gap-gutter-sm">
+          <span class="px-2 py-0.5 rounded-xs bg-secondary-container text-on-secondary-container font-mono text-mono-xs">Reading</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="togglePinCard(this)" aria-label="Toggle pin" class="text-on-surface-muted hover:text-tomato"><span class="material-symbols-outlined text-[17px]" aria-hidden="true">push_pin</span></button>
+            <a href="https://arxiv.org/abs/2407.08608" target="_blank" rel="noopener noreferrer" aria-label="Open external link" class="text-on-surface hover:text-primary"><span class="material-symbols-outlined text-[17px]" aria-hidden="true">open_in_new</span></a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 3: Mustard Spine (Tool) -->
+      <article data-kind="tool" data-pinned="true" class="stash-card bg-surface border-2 border-outline-strong border-l-[6px] border-l-mustard rounded-sm p-gutter-lg ink-shadow-sm flex flex-col justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="px-1.5 py-0.5 rounded-xs bg-tomato text-on-tomato font-mono text-mono-xs">PINNED</span>
+            <span class="font-mono text-mono-xs text-on-surface-muted">ghostty.org</span>
+          </div>
+          <a href="../resource-details/ResourceDetails.html" class="font-display text-headline-serif text-on-surface hover:text-primary leading-tight">ghostty-org/ghostty</a>
+          <p class="font-body text-body-sm text-on-surface-muted">Fast, feature-rich, native GPU-accelerated terminal emulator written in Zig.</p>
+        </div>
+        <div class="pt-gutter-sm border-t border-outline flex items-center justify-between gap-gutter-sm">
+          <span class="px-2 py-0.5 rounded-xs bg-primary-container text-on-primary-container font-mono text-mono-xs">Keeper</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="togglePinCard(this)" aria-label="Toggle pin" class="text-tomato hover:text-on-surface"><span class="material-symbols-outlined text-[17px]" aria-hidden="true">push_pin</span></button>
+            <a href="https://ghostty.org" target="_blank" rel="noopener noreferrer" aria-label="Open external link" class="text-on-surface hover:text-primary"><span class="material-symbols-outlined text-[17px]" aria-hidden="true">open_in_new</span></a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 4: Deep Green Spine -->
+      <article data-kind="repo" data-pinned="true" class="stash-card bg-surface border-2 border-outline-strong border-l-[6px] border-l-primary rounded-sm p-gutter-lg flex flex-col justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="px-1.5 py-0.5 rounded-xs bg-primary-container text-on-primary-container font-mono text-mono-xs">REPO</span>
+            <span class="font-mono text-mono-xs text-on-surface-muted">github.com</span>
+          </div>
+          <a href="../resource-details/ResourceDetails.html" class="font-headline text-headline-lg text-on-surface hover:text-primary leading-tight">astral-sh/uv</a>
+          <p class="font-body text-body-sm text-on-surface-muted">Extremely fast Python package and project manager written in Rust.</p>
+        </div>
+        <div class="pt-gutter-sm border-t border-outline flex items-center justify-between gap-gutter-sm">
+          <span class="px-2 py-0.5 rounded-xs bg-primary-container text-on-primary-container font-mono text-mono-xs">Keeper</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="togglePinCard(this)" aria-label="Toggle pin" class="text-tomato hover:text-on-surface"><span class="material-symbols-outlined text-[17px]" aria-hidden="true">push_pin</span></button>
+            <a href="https://github.com/astral-sh/uv" target="_blank" rel="noopener noreferrer" aria-label="Open external link" class="text-on-surface hover:text-primary"><span class="material-symbols-outlined text-[17px]" aria-hidden="true">open_in_new</span></a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 5: UI & Type -->
+      <article data-kind="ui" data-pinned="false" class="stash-card bg-surface border-2 border-outline-strong border-l-[6px] border-l-tomato rounded-sm p-gutter-lg flex flex-col justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="px-1.5 py-0.5 rounded-xs bg-tomato-container text-on-tomato-container font-mono text-mono-xs">UI &amp; TYPE</span>
+            <span class="font-mono text-mono-xs text-on-surface-muted">base-ui.com</span>
+          </div>
+          <a href="../resource-details/ResourceDetails.html" class="font-headline text-headline-lg text-on-surface hover:text-primary leading-tight">Base UI Primitives</a>
+          <p class="font-body text-body-sm text-on-surface-muted">Unstyled, accessible React component primitives for custom editorial design systems.</p>
+        </div>
+        <div class="pt-gutter-sm border-t border-outline flex items-center justify-between gap-gutter-sm">
+          <span class="px-2 py-0.5 rounded-xs bg-surface-muted text-on-surface font-mono text-mono-xs">Unfiled</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="togglePinCard(this)" aria-label="Toggle pin" class="text-on-surface-muted hover:text-tomato"><span class="material-symbols-outlined text-[17px]" aria-hidden="true">push_pin</span></button>
+            <a href="https://base-ui.com" target="_blank" rel="noopener noreferrer" aria-label="Open external link" class="text-on-surface hover:text-primary"><span class="material-symbols-outlined text-[17px]" aria-hidden="true">open_in_new</span></a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 6: Tool -->
+      <article data-kind="tool" data-pinned="false" class="stash-card bg-surface border-2 border-outline-strong border-l-[6px] border-l-mustard rounded-sm p-gutter-lg flex flex-col justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="px-1.5 py-0.5 rounded-xs bg-mustard-container text-on-mustard-container font-mono text-mono-xs">TOOL</span>
+            <span class="font-mono text-mono-xs text-on-surface-muted">jj-vcs.github.io</span>
+          </div>
+          <a href="../resource-details/ResourceDetails.html" class="font-headline text-headline-lg text-on-surface hover:text-primary leading-tight">Jujutsu (jj) VCS</a>
+          <p class="font-body text-body-sm text-on-surface-muted">Git-compatible version control with first-class conflict objects and automatic working-copy commits.</p>
+        </div>
+        <div class="pt-gutter-sm border-t border-outline flex items-center justify-between gap-gutter-sm">
+          <span class="px-2 py-0.5 rounded-xs bg-mustard-container text-on-mustard-container font-mono text-mono-xs">Evaluating</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="togglePinCard(this)" aria-label="Toggle pin" class="text-on-surface-muted hover:text-tomato"><span class="material-symbols-outlined text-[17px]" aria-hidden="true">push_pin</span></button>
+            <a href="https://jj-vcs.github.io/jj/" target="_blank" rel="noopener noreferrer" aria-label="Open external link" class="text-on-surface hover:text-primary"><span class="material-symbols-outlined text-[17px]" aria-hidden="true">open_in_new</span></a>
+          </div>
+        </div>
+      </article>
+
+    </section>
+
+  </main>
+
+  <script>
+    function toggleMobileNav() {
+      document.getElementById('mobile-nav').classList.toggle('hidden');
+    }
+
+    var activeKind = 'all';
+    function setKind(kind, btn) {
+      activeKind = kind;
+      document.querySelectorAll('.kind-pill').forEach(function(p) {
+        p.className = 'kind-pill px-gutter-md py-1 rounded-xs border border-outline-strong bg-surface text-on-surface font-mono text-mono-xs hover:bg-surface-muted';
+      });
+      btn.className = 'kind-pill px-gutter-md py-1 rounded-xs border border-outline-strong bg-ink-black text-surface font-mono text-mono-xs';
+      filterStash();
+    }
+
+    function filterStash() {
+      var q = document.getElementById('stash-search').value.trim().toLowerCase();
+      var cards = document.querySelectorAll('.stash-card');
+      var shown = 0;
+      cards.forEach(function(card) {
+        var matchesKind = activeKind === 'all' || (activeKind === 'pinned' ? card.getAttribute('data-pinned') === 'true' : card.getAttribute('data-kind') === activeKind);
+        var matchesText = !q || card.textContent.toLowerCase().indexOf(q) !== -1;
+        if (matchesKind && matchesText) {
+          card.classList.remove('hidden');
+          shown++;
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+      document.getElementById('stash-count').textContent = 'Showing ' + shown + ' items';
+    }
+
+    function setView(mode) {
+      var grid = document.getElementById('stash-grid');
+      var bGrid = document.getElementById('btn-grid');
+      var bList = document.getElementById('btn-list');
+      if (mode === 'list') {
+        grid.className = 'flex flex-col gap-gutter-sm';
+        bList.className = 'px-gutter-md py-1.5 bg-primary text-on-primary font-mono text-mono-xs';
+        bGrid.className = 'px-gutter-md py-1.5 bg-surface text-on-surface hover:bg-surface-muted font-mono text-mono-xs';
+      } else {
+        grid.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg';
+        bGrid.className = 'px-gutter-md py-1.5 bg-primary text-on-primary font-mono text-mono-xs';
+        bList.className = 'px-gutter-md py-1.5 bg-surface text-on-surface hover:bg-surface-muted font-mono text-mono-xs';
+      }
+    }
+
+    function togglePinCard(btn) {
+      var card = btn.closest('.stash-card');
+      var pinned = card.getAttribute('data-pinned') === 'true';
+      card.setAttribute('data-pinned', pinned ? 'false' : 'true');
+      btn.classList.toggle('text-tomato', !pinned);
+      btn.classList.toggle('text-on-surface-muted', pinned);
+    }
+  </script>
+
+
+</body></html>

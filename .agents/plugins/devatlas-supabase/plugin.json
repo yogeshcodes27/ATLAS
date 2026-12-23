@@ -1,0 +1,6 @@
+{
+  "name": "devatlas-supabase",
+  "displayName": "DevAtlas Supabase MCP",
+  "description": "Project-scoped Supabase MCP server for DevAtlas database inspection, schema exploration, and migrations.",
+  "version": "1.0.0"
+}

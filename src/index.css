@@ -1,0 +1,427 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------------------------------------------------------------------------
+   Clean Modern Editorial Theme Tokens
+   Light = Warm Cream Paper · Dark = Midnight Slate Studio
+--------------------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+  --color-background: 247 243 234;           /* #F7F3EA warm cream */
+  --color-surface: 255 253 249;              /* #FFFDF9 crisp warm white */
+  --color-surface-muted: 239 234 224;        /* #EFEAE0 soft sand */
+  --color-surface-sidebar: 242 237 228;      /* #F2EDE4 clean paper sidebar */
+  --color-ink: 24 24 27;                     /* #18181B refined charcoal */
+  --color-on-surface: 24 24 27;              /* #18181B */
+  --color-on-surface-muted: 100 96 88;       /* #646058 */
+  --color-outline: 224 216 202;              /* #E0D8CA hairline border */
+  --color-outline-strong: 196 186 168;       /* #C4BAA8 clean defined border */
+
+  --color-primary: 27 94 70;                 /* #1B5E46 forest emerald */
+  --color-on-primary: 255 253 249;
+  --color-primary-container: 223 240 232;
+  --color-on-primary-container: 15 61 45;
+
+  --color-secondary: 58 102 140;             /* #3A668C slate indigo */
+  --color-on-secondary: 255 253 249;
+  --color-secondary-container: 227 238 248;
+  --color-on-secondary-container: 25 56 84;
+
+  --color-tomato: 209 73 55;                 /* #D14937 warm vermilion */
+  --color-on-tomato: 255 253 249;
+  --color-tomato-container: 252 234 230;
+  --color-on-tomato-container: 138 35 23;
+
+  --color-mustard: 217 155 38;               /* #D99B26 warm amber */
+  --color-on-mustard: 28 21 6;
+  --color-mustard-container: 253 243 219;
+  --color-on-mustard-container: 102 68 8;
+
+  --dot-color: rgba(168, 158, 140, 0.38);
+  --elev-border: rgba(24, 24, 27, 0.08);
+  --elev-shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.05), 0 4px 12px -4px rgba(24, 24, 27, 0.07);
+  --elev-shadow: 0 2px 6px rgba(24, 24, 27, 0.05), 0 12px 28px -8px rgba(24, 24, 27, 0.09);
+  --elev-shadow-hover: 0 6px 14px rgba(24, 24, 27, 0.08), 0 18px 34px -10px rgba(24, 24, 27, 0.14);
+  --code-bg: #F6F2E9;
+  --inline-code-bg: #ECE6DA;
+  --shimmer-a: rgba(235, 229, 217, 0.6);
+  --shimmer-b: rgba(255, 253, 249, 0.95);
+  --blueprint-line: rgba(58, 102, 140, 0.08);
+}
+
+html.dark {
+  color-scheme: dark;
+  --color-background: 15 17 21;              /* #0F1115 midnight slate */
+  --color-surface: 23 26 33;                 /* #171A21 elevated dark card */
+  --color-surface-muted: 30 34 43;           /* #1E222B soft slate input/chip */
+  --color-surface-sidebar: 19 22 28;         /* #13161C sidebar surface */
+  --color-ink: 243 244 246;                  /* #F3F4F6 clean bright ink */
+  --color-on-surface: 241 243 247;           /* #F1F3F7 */
+  --color-on-surface-muted: 156 163 175;     /* #9CA3AF neutral slate muted */
+  --color-outline: 43 49 62;                 /* #2B313E subtle hairline */
+  --color-outline-strong: 64 73 92;          /* #40495C soft crisp edge */
+
+  --color-primary: 52 211 153;               /* #34D399 luminous mint-emerald */
+  --color-on-primary: 6 32 23;
+  --color-primary-container: 16 56 43;
+  --color-on-primary-container: 167 243 208;
+
+  --color-secondary: 96 165 250;             /* #60A5FA clean azure */
+  --color-on-secondary: 11 25 46;
+  --color-secondary-container: 23 42 69;
+  --color-on-secondary-container: 191 219 254;
+
+  --color-tomato: 248 113 113;               /* #F87171 crisp coral */
+  --color-on-tomato: 43 10 10;
+  --color-tomato-container: 63 26 29;
+  --color-on-tomato-container: 254 202 202;
+
+  --color-mustard: 251 191 36;               /* #FBBF24 warm amber */
+  --color-on-mustard: 31 21 3;
+  --color-mustard-container: 56 42 16;
+  --color-on-mustard-container: 253 230 138;
+
+  --dot-color: rgba(148, 163, 184, 0.14);
+  --elev-border: rgba(255, 255, 255, 0.06);
+  --elev-shadow-sm: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 4px 12px -2px rgba(0, 0, 0, 0.4);
+  --elev-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 28px -6px rgba(0, 0, 0, 0.55);
+  --elev-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 16px 36px -8px rgba(0, 0, 0, 0.7);
+  --code-bg: #111318;
+  --inline-code-bg: #232833;
+  --shimmer-a: rgba(30, 34, 43, 0.7);
+  --shimmer-b: rgba(51, 58, 72, 0.85);
+  --blueprint-line: rgba(96, 165, 250, 0.07);
+}
+
+@layer base {
+  html {
+    background-color: rgb(var(--color-background));
+    color: rgb(var(--color-on-surface));
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 220ms ease, color 180ms ease;
+  }
+
+  body {
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  [type='checkbox']:not(:checked),
+  [type='radio']:not(:checked) {
+    background-color: rgb(var(--color-surface-muted));
+    border-color: rgb(var(--color-outline-strong));
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--color-primary));
+    outline-offset: 2px;
+  }
+}
+
+.paper-bg {
+  background-color: rgb(var(--color-background));
+  background-image:
+    radial-gradient(640px circle at 12% 0%, rgb(var(--color-primary) / 0.07), transparent 65%),
+    radial-gradient(520px circle at 92% 4%, rgb(var(--color-mustard) / 0.06), transparent 60%),
+    radial-gradient(var(--dot-color) 1.15px, transparent 1.15px);
+  background-size: 100% 100%, 100% 100%, 22px 22px;
+}
+
+.blueprint-strip {
+  background-image:
+    linear-gradient(to right, var(--blueprint-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--blueprint-line) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+/* Interactive cursor spotlight overlay for cards */
+.spotlight-card {
+  position: relative;
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    360px circle at var(--spot-x, 50%) var(--spot-y, 0%),
+    rgb(var(--spot-rgb, var(--color-primary)) / 0.09),
+    transparent 68%
+  );
+  opacity: 0;
+  transition: opacity 220ms ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+.spotlight-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Subtle diagonal sheen sweep on key action buttons */
+.btn-cta-glow {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-cta-glow::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -75%;
+  width: 45%;
+  height: 200%;
+  transform: rotate(22deg);
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(255, 255, 255, 0.22),
+    transparent
+  );
+  transition: left 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.btn-cta-glow:hover:not(:disabled)::after {
+  left: 135%;
+}
+
+/* Soft, layered modern elevation replacing boxy hard offsets */
+.ink-shadow {
+  box-shadow: var(--elev-shadow);
+}
+
+.ink-shadow-sm {
+  box-shadow: var(--elev-shadow-sm);
+}
+
+.ink-shadow-hover {
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease;
+}
+
+.ink-shadow-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--elev-shadow-hover);
+}
+
+.ink-shadow-hover:active {
+  transform: translateY(0) scale(0.99);
+  box-shadow: var(--elev-shadow-sm);
+}
+
+.btn-tactile {
+  transition:
+    transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    opacity 150ms ease;
+}
+
+.btn-tactile:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.btn-tactile:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@keyframes skeleton-sweep {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    110deg,
+    var(--shimmer-a) 25%,
+    var(--shimmer-b) 50%,
+    var(--shimmer-a) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-sweep 1.6s ease-in-out infinite;
+}
+
+.safe-pb {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.safe-pt {
+  padding-top: env(safe-area-inset-top);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+html[data-motion='reduced'] *,
+html[data-motion='reduced'] *::before,
+html[data-motion='reduced'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* ---------------------------------------------------------------------------
+   README Prose & Dual-Theme Code Blocks
+--------------------------------------------------------------------------- */
+.readme-prose {
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: rgb(var(--color-on-surface));
+}
+
+.readme-prose h1,
+.readme-prose h2,
+.readme-prose h3,
+.readme-prose h4 {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-weight: 700;
+  line-height: 1.25;
+  margin-top: 1.4em;
+  margin-bottom: 0.5em;
+  color: rgb(var(--color-on-surface));
+}
+
+.readme-prose h1 {
+  font-family: "DM Serif Display", Georgia, serif;
+  font-weight: 400;
+  font-size: 1.85rem;
+  border-bottom: 1px solid rgb(var(--color-outline-strong));
+  padding-bottom: 0.25em;
+  margin-top: 0;
+}
+
+.readme-prose h2 {
+  font-size: 1.3rem;
+  border-bottom: 1px solid rgb(var(--color-outline));
+  padding-bottom: 0.2em;
+}
+
+.readme-prose h3 {
+  font-size: 1.08rem;
+}
+
+.readme-prose p,
+.readme-prose ul,
+.readme-prose ol,
+.readme-prose blockquote {
+  margin-top: 0.65em;
+  margin-bottom: 0.65em;
+}
+
+.readme-prose ul {
+  list-style: disc;
+  padding-left: 1.4rem;
+}
+
+.readme-prose ol {
+  list-style: decimal;
+  padding-left: 1.4rem;
+}
+
+.readme-prose blockquote {
+  border-left: 3px solid rgb(var(--color-mustard));
+  background: rgb(var(--color-mustard-container));
+  padding: 0.6rem 1rem;
+  border-radius: 10px;
+  color: rgb(var(--color-on-mustard-container));
+}
+
+.readme-prose :not(pre) > code {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.85em;
+  background: var(--inline-code-bg);
+  color: rgb(var(--color-on-surface));
+  border: 1px solid rgb(var(--color-outline));
+  border-radius: 6px;
+  padding: 0.12em 0.4em;
+}
+
+.readme-prose pre {
+  background: var(--code-bg);
+  color: rgb(var(--color-on-surface));
+}
+
+.readme-prose table th {
+  background: rgb(var(--color-surface-muted));
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 12px;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid rgb(var(--color-outline-strong));
+  border-right: 1px solid rgb(var(--color-outline));
+}
+
+.readme-prose table td {
+  padding: 0.45rem 0.75rem;
+  border-bottom: 1px solid rgb(var(--color-outline));
+  border-right: 1px solid rgb(var(--color-outline));
+}
+
+.readme-prose hr {
+  border: 0;
+  border-top: 1px solid rgb(var(--color-outline));
+  margin: 1.25rem 0;
+}
+
+html.dark .readme-prose .hljs {
+  background: transparent;
+  color: #e5e7eb;
+}
+html.dark .readme-prose .hljs-comment,
+html.dark .readme-prose .hljs-quote {
+  color: #6b7280;
+}
+html.dark .readme-prose .hljs-keyword,
+html.dark .readme-prose .hljs-selector-tag,
+html.dark .readme-prose .hljs-subst {
+  color: #f87171;
+}
+html.dark .readme-prose .hljs-string,
+html.dark .readme-prose .hljs-doctag,
+html.dark .readme-prose .hljs-regexp {
+  color: #34d399;
+}
+html.dark .readme-prose .hljs-title,
+html.dark .readme-prose .hljs-section,
+html.dark .readme-prose .hljs-selector-id {
+  color: #fbbf24;
+}
+html.dark .readme-prose .hljs-number,
+html.dark .readme-prose .hljs-literal,
+html.dark .readme-prose .hljs-variable,
+html.dark .readme-prose .hljs-template-variable {
+  color: #60a5fa;
+}
+html.dark .readme-prose .hljs-attr,
+html.dark .readme-prose .hljs-attribute,
+html.dark .readme-prose .hljs-type,
+html.dark .readme-prose .hljs-built_in {
+  color: #fde68a;
+}

@@ -1,0 +1,429 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Space — DevAtlas Playground</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-cream': '#F6F1E7',
+        'paper-white': '#FFFDF8',
+        'newsprint': '#EDE6D8',
+        'ink-black': '#171614',
+        'muted-ink': '#57534B',
+        'deep-green': '#1E4D3B',
+        'tomato-red': '#C83E2B',
+        'mustard-yellow': '#E5A93B',
+        'muted-blue': '#436682',
+        'primary': '#1E4D3B',
+        'on-primary': '#FFFDF8',
+        'primary-container': '#DCECE3',
+        'on-primary-container': '#0B2E20',
+        'secondary': '#436682',
+        'on-secondary': '#FFFDF8',
+        'secondary-container': '#E2ECF3',
+        'on-secondary-container': '#1A3347',
+        'tomato': '#C83E2B',
+        'on-tomato': '#FFFDF8',
+        'tomato-container': '#FCE8E4',
+        'on-tomato-container': '#6E180D',
+        'mustard': '#E5A93B',
+        'on-mustard': '#171614',
+        'mustard-container': '#FBF0D4',
+        'on-mustard-container': '#3D2800',
+        'background': '#F6F1E7',
+        'on-background': '#171614',
+        'surface': '#FFFDF8',
+        'on-surface': '#171614',
+        'surface-sidebar': '#EDE6D8',
+        'on-surface-sidebar': '#171614',
+        'surface-muted': '#EDE6D8',
+        'on-surface-muted': '#57534B',
+        'outline': '#D8D0C1',
+        'outline-strong': '#171614',
+        'error': '#C83E2B',
+        'on-error': '#FFFDF8',
+        'error-container': '#FCE8E4',
+        'on-error-container': '#6E180D',
+        'warning': '#E5A93B',
+        'on-warning': '#171614',
+        'warning-container': '#FBF0D4',
+        'on-warning-container': '#3D2800',
+      },
+      borderRadius: {
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"DM Serif Display"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-editorial': ['36px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-serif': ['26px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-xs': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '110ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Space+Grotesk:wght@500;600;700&amp;family=DM+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .paper-bg { background-color: #F6F1E7; background-image: radial-gradient(#D4CBB8 1px, transparent 1px); background-size: 20px 20px; }
+    .ink-shadow { box-shadow: 3px 3px 0 #171614; }
+    .ink-shadow-sm { box-shadow: 2px 2px 0 #171614; }
+  </style>
+</head>
+<body class="paper-bg text-on-background font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Editorial Issue Strip -->
+  <div class="bg-surface-muted border-b border-outline-strong px-gutter-lg lg:px-gutter-xl py-1.5">
+    <div class="max-w-[1220px] mx-auto flex flex-wrap items-center justify-between gap-gutter-sm font-mono text-mono-xs text-on-surface-muted">
+      <div class="flex items-center gap-gutter-md">
+        <span class="text-on-surface font-medium">ISSUE NO. 48 · DEC 21, 2026</span>
+        <span class="hidden sm:inline">·</span>
+        <span class="hidden sm:inline">ELENA&#39;S DIGITAL ROOM</span>
+      </div>
+      <div class="flex items-center gap-gutter-md tabular-nums">
+        <span>48 IN THE STASH</span>
+        <span>·</span>
+        <span class="text-on-tomato-container font-medium">5 PINNED</span>
+        <span>·</span>
+        <span>@erostova</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Magazine Masthead & Room Navigation -->
+  <header class="bg-surface border-b-2 border-outline-strong sticky top-0 z-30">
+    <div class="max-w-[1220px] mx-auto px-gutter-lg lg:px-gutter-xl h-[60px] flex items-center justify-between gap-gutter-md">
+      <a href="../overview-dashboard/OverviewDashboard.html" class="flex items-center gap-gutter-sm shrink-0 group">
+        <span class="w-3 h-3 rounded-full bg-tomato border border-outline-strong inline-block"></span>
+        <span class="font-display text-headline-serif text-on-surface tracking-tight">DEVATLAS</span>
+        <span class="hidden sm:inline font-mono text-mono-xs px-1.5 py-0.5 bg-mustard-container text-on-mustard-container border border-outline-strong rounded-xs">playground</span>
+      </a>
+
+      <nav aria-label="Room navigation" class="hidden lg:flex items-center gap-1">
+        <a href="../overview-dashboard/OverviewDashboard.html" aria-current="page" class="px-gutter-md py-1.5 rounded-xs bg-primary text-on-primary border border-outline-strong ink-shadow-sm font-label text-label-lg">My Space</a>
+        <a href="../all-resources/AllResources.html" class="px-gutter-md py-1.5 rounded-xs text-on-surface hover:bg-surface-muted border border-transparent hover:border-outline font-label text-label-lg transition-colors duration-state-change">The Stash</a>
+        <a href="../collections/Collections.html" class="px-gutter-md py-1.5 rounded-xs text-on-surface hover:bg-surface-muted border border-transparent hover:border-outline font-label text-label-lg transition-colors duration-state-change">Rabbit Holes</a>
+        <a href="../add-resource/AddResource.html" class="px-gutter-md py-1.5 rounded-xs text-on-surface hover:bg-surface-muted border border-transparent hover:border-outline font-label text-label-lg transition-colors duration-state-change">The Workshop</a>
+        <a href="../resource-details/ResourceDetails.html" class="px-gutter-md py-1.5 rounded-xs text-on-surface hover:bg-surface-muted border border-transparent hover:border-outline font-label text-label-lg transition-colors duration-state-change">Reading Corner</a>
+        <a href="../explore/Explore.html" class="px-gutter-md py-1.5 rounded-xs text-on-surface hover:bg-surface-muted border border-transparent hover:border-outline font-label text-label-lg transition-colors duration-state-change">The Wall</a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <a href="../add-resource/AddResource.html" class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded-xs bg-tomato text-on-tomato border border-outline-strong ink-shadow-sm hover:-translate-x-0.5 hover:-translate-y-0.5 transition-transform duration-state-change font-label text-label-lg">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+          <span>Drop a Link</span>
+        </a>
+        <button type="button" onclick="toggleMobileNav()" aria-label="Toggle rooms menu" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-xs bg-surface-muted border border-outline-strong text-on-surface">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Room Menu -->
+    <nav id="mobile-nav" aria-label="Mobile room navigation" class="hidden lg:hidden border-t border-outline-strong bg-surface px-gutter-lg py-gutter-md grid grid-cols-2 gap-gutter-sm">
+      <a href="../overview-dashboard/OverviewDashboard.html" aria-current="page" class="px-gutter-md py-2 rounded-xs bg-primary text-on-primary border border-outline-strong font-label text-label-lg">My Space</a>
+      <a href="../all-resources/AllResources.html" class="px-gutter-md py-2 rounded-xs bg-surface-muted border border-outline font-label text-label-lg text-on-surface">The Stash</a>
+      <a href="../collections/Collections.html" class="px-gutter-md py-2 rounded-xs bg-surface-muted border border-outline font-label text-label-lg text-on-surface">Rabbit Holes</a>
+      <a href="../add-resource/AddResource.html" class="px-gutter-md py-2 rounded-xs bg-surface-muted border border-outline font-label text-label-lg text-on-surface">The Workshop</a>
+      <a href="../resource-details/ResourceDetails.html" class="px-gutter-md py-2 rounded-xs bg-surface-muted border border-outline font-label text-label-lg text-on-surface">Reading Corner</a>
+      <a href="../explore/Explore.html" class="px-gutter-md py-2 rounded-xs bg-surface-muted border border-outline font-label text-label-lg text-on-surface">The Wall</a>
+    </nav>
+  </header>
+
+  <!-- Main Digital Room -->
+  <main class="flex-1 max-w-[1220px] w-full mx-auto px-gutter-lg lg:px-gutter-xl py-gutter-xl flex flex-col gap-section">
+
+    <!-- Asymmetric Hero: Editorial Greeting + Quick Drop Tray (7 cols) & Pinned Desk Card (5 cols) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+      <!-- Left 7 cols: Room Greeting & Quick Drop -->
+      <div class="lg:col-span-7 flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-mono text-mono-xs uppercase text-primary tracking-wider">MY SPACE // MORNING DESK</span>
+          <h1 class="font-display text-headline-serif md:text-display-editorial text-on-background">
+            Good morning, Elena. What are we poking at today?
+          </h1>
+          <p class="font-body text-body-md text-on-surface-muted max-w-xl">
+            Four fresh links sitting in your inbox tray, three active rabbit holes open on the desk, and a quiet corner for field notes.
+          </p>
+        </div>
+
+        <!-- Tactile Quick-Drop Box -->
+        <form onsubmit="quickDrop(event)" class="bg-surface border-2 border-outline-strong rounded-sm p-gutter-lg ink-shadow flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <span class="font-headline text-headline-sm text-on-surface flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[18px] text-tomato" aria-hidden="true">bolt</span>
+              <span>Quick Drop to the Tray</span>
+            </span>
+            <span class="font-mono text-mono-xs text-on-surface-muted">auto-detects repo / paper / tool</span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-gutter-sm">
+            <input id="quick-url" type="url" required placeholder="https://github.com/..." class="flex-1 rounded-xs border border-outline-strong bg-background px-gutter-md py-2 font-mono text-mono-sm text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-primary">
+            <button type="submit" class="px-gutter-lg py-2 rounded-xs bg-primary text-on-primary border border-outline-strong font-label text-label-lg hover:bg-on-primary-container transition-colors duration-state-change shrink-0">
+              Toss in Stash
+            </button>
+          </div>
+          <input id="quick-note" type="text" placeholder="Optional 1-line thought: why did this catch your eye?" class="w-full rounded-xs border border-outline bg-surface-muted/50 px-gutter-md py-1.5 font-body text-body-sm text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-primary">
+        </form>
+      </div>
+
+      <!-- Right 5 cols: Pinned to the Desk (Mustard & Ink Zine Card) -->
+      <aside aria-label="Pinned to the Desk" class="lg:col-span-5 bg-mustard-container border-2 border-outline-strong rounded-sm p-gutter-lg ink-shadow flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between border-b border-outline-strong pb-gutter-sm">
+          <div class="flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px] text-tomato" aria-hidden="true">push_pin</span>
+            <h2 class="font-headline text-headline-md text-on-surface">Pinned to the Desk</h2>
+          </div>
+          <a href="../all-resources/AllResources.html?view=pinned" class="font-mono text-mono-xs text-on-surface underline">See all 5</a>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="bg-surface border border-outline-strong rounded-xs p-gutter-md flex items-start justify-between gap-gutter-sm">
+            <div class="min-w-0">
+              <a href="../resource-details/ResourceDetails.html" class="font-headline text-headline-sm text-on-surface hover:text-primary block truncate">modelcontextprotocol/servers</a>
+              <p class="font-mono text-mono-xs text-on-surface-muted truncate">github.com · MCP reference tools</p>
+            </div>
+            <a href="https://github.com/modelcontextprotocol/servers" target="_blank" rel="noopener noreferrer" aria-label="Open modelcontextprotocol/servers" class="p-1 rounded-xs hover:bg-surface-muted text-on-surface shrink-0">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+            </a>
+          </div>
+
+          <div class="bg-surface border border-outline-strong rounded-xs p-gutter-md flex items-start justify-between gap-gutter-sm">
+            <div class="min-w-0">
+              <a href="../resource-details/ResourceDetails.html" class="font-headline text-headline-sm text-on-surface hover:text-primary block truncate">astral-sh/uv</a>
+              <p class="font-mono text-mono-xs text-on-surface-muted truncate">github.com · Rust Python toolchain</p>
+            </div>
+            <a href="https://github.com/astral-sh/uv" target="_blank" rel="noopener noreferrer" aria-label="Open astral-sh/uv" class="p-1 rounded-xs hover:bg-surface-muted text-on-surface shrink-0">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+            </a>
+          </div>
+
+          <div class="bg-surface border border-outline-strong rounded-xs p-gutter-md flex items-start justify-between gap-gutter-sm">
+            <div class="min-w-0">
+              <a href="../resource-details/ResourceDetails.html" class="font-headline text-headline-sm text-on-surface hover:text-primary block truncate">ghostty-org/ghostty</a>
+              <p class="font-mono text-mono-xs text-on-surface-muted truncate">ghostty.org · GPU terminal emulator</p>
+            </div>
+            <a href="https://ghostty.org" target="_blank" rel="noopener noreferrer" aria-label="Open Ghostty" class="p-1 rounded-xs hover:bg-surface-muted text-on-surface shrink-0">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+
+    </section>
+
+    <!-- Editorial Spread: Active Rabbit Holes (8 cols) + Unfiled Tray & Rediscover (4 cols) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+      <!-- Left 8 cols: Currently Exploring / Active Rabbit Holes -->
+      <div class="lg:col-span-8 flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between border-b-2 border-outline-strong pb-gutter-xs">
+          <h2 class="font-headline text-headline-lg text-on-background">Open on the Workbench</h2>
+          <a href="../collections/Collections.html" class="font-mono text-mono-xs text-primary hover:underline">All Rabbit Holes →</a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+          <!-- Featured Card 1: Deep Green Spine -->
+          <article class="bg-surface border-2 border-outline-strong border-l-[6px] border-l-primary rounded-sm p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="px-2 py-0.5 rounded-xs bg-tomato text-on-tomato font-mono text-mono-xs">IN PROGRESS</span>
+                <span class="font-mono text-mono-xs text-on-surface-muted">Agentic Coding</span>
+              </div>
+              <a href="../resource-details/ResourceDetails.html" class="font-display text-headline-serif text-on-surface hover:text-primary leading-tight break-all">
+                modelcontextprotocol/servers
+              </a>
+              <p class="font-body text-body-sm text-on-surface-muted text-balance">
+                &#34;Read-only SQL mode works cleanly via npx. Need to test schema allowlists before pointing at staging DBs.&#34;
+              </p>
+            </div>
+            <div class="pt-gutter-sm border-t border-outline flex items-center justify-between gap-gutter-sm">
+              <span class="font-mono text-mono-xs text-primary">Next: Benchmark stdio latency</span>
+              <a href="../resource-details/ResourceDetails.html" class="font-label text-label-md text-on-surface underline shrink-0">Open Journal</a>
+            </div>
+          </article>
+
+          <!-- Featured Card 2: Muted Blue Spine -->
+          <article class="bg-surface border-2 border-outline-strong border-l-[6px] border-l-secondary rounded-sm p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="px-2 py-0.5 rounded-xs bg-secondary text-on-secondary font-mono text-mono-xs">READING</span>
+                <span class="font-mono text-mono-xs text-on-surface-muted">AI Research</span>
+              </div>
+              <a href="../resource-details/ResourceDetails.html" class="font-display text-headline-serif text-on-surface hover:text-secondary leading-tight">
+                FlashAttention-3 Paper
+              </a>
+              <p class="font-body text-body-sm text-on-surface-muted">
+                &#34;Section 3 on Hopper asynchronous tensor-core overlap explains why FP8 block quantization avoids accuracy collapse.&#34;
+              </p>
+            </div>
+            <div class="pt-gutter-sm border-t border-outline flex items-center justify-between gap-gutter-sm">
+              <span class="font-mono text-mono-xs text-secondary">Next: Read Section 4 benchmarks</span>
+              <a href="../resource-details/ResourceDetails.html" class="font-label text-label-md text-on-surface underline shrink-0">Open Journal</a>
+            </div>
+          </article>
+        </div>
+
+        <!-- Desk Activity Strip -->
+        <div class="bg-surface-muted border border-outline-strong rounded-sm p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-mono-xs uppercase text-on-surface-muted">RECENT DESK LOG</span>
+            <a href="../all-resources/AllResources.html?sort=opened" class="font-mono text-mono-xs text-on-surface underline">Full history</a>
+          </div>
+          <div class="divide-y divide-outline font-body text-body-sm">
+            <div class="py-1.5 flex items-center justify-between gap-gutter-md">
+              <span><strong class="font-medium">Note added</strong> on <a href="../resource-details/ResourceDetails.html" class="underline hover:text-primary">modelcontextprotocol/servers</a></span>
+              <span class="font-mono text-mono-xs text-on-surface-muted shrink-0">Today, 09:42</span>
+            </div>
+            <div class="py-1.5 flex items-center justify-between gap-gutter-md">
+              <span><strong class="font-medium">Pinned</strong> <a href="../resource-details/ResourceDetails.html" class="underline hover:text-primary">ghostty-org/ghostty</a> to desk</span>
+              <span class="font-mono text-mono-xs text-on-surface-muted shrink-0">Yesterday</span>
+            </div>
+            <div class="py-1.5 flex items-center justify-between gap-gutter-md">
+              <span><strong class="font-medium">Saved</strong> <a href="../resource-details/ResourceDetails.html" class="underline hover:text-primary">protomaps/PMTiles</a> from The Wall</span>
+              <span class="font-mono text-mono-xs text-on-surface-muted shrink-0">Dec 19</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right 4 cols: The Inbox Tray + Rediscover from the Attic -->
+      <div class="lg:col-span-4 flex flex-col gap-gutter-lg">
+
+        <!-- Unfiled Tray -->
+        <section class="bg-surface border-2 border-outline-strong rounded-sm p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between border-b border-outline pb-gutter-xs">
+            <h2 class="font-headline text-headline-md text-on-surface">Unfiled Tray</h2>
+            <span id="inbox-count" class="px-1.5 py-0.5 rounded-xs bg-tomato-container text-on-tomato-container font-mono text-mono-xs tabular-nums">4</span>
+          </div>
+          <div id="inbox-list" class="divide-y divide-outline">
+            <div class="py-gutter-sm flex items-center justify-between gap-gutter-sm">
+              <div class="min-w-0">
+                <a href="../resource-details/ResourceDetails.html" class="font-label text-label-lg text-on-surface hover:text-primary block truncate">biomejs/biome</a>
+                <span class="font-mono text-mono-xs text-on-surface-muted block truncate">github.com · Dropped 2h ago</span>
+              </div>
+              <a href="../add-resource/AddResource.html" class="px-2 py-0.5 rounded-xs border border-outline-strong bg-surface-muted font-mono text-mono-xs hover:bg-primary hover:text-on-primary shrink-0">File</a>
+            </div>
+            <div class="py-gutter-sm flex items-center justify-between gap-gutter-sm">
+              <div class="min-w-0">
+                <a href="../resource-details/ResourceDetails.html" class="font-label text-label-lg text-on-surface hover:text-primary block truncate">Jujutsu (jj) VCS</a>
+                <span class="font-mono text-mono-xs text-on-surface-muted block truncate">jj-vcs.github.io · Yesterday</span>
+              </div>
+              <a href="../add-resource/AddResource.html" class="px-2 py-0.5 rounded-xs border border-outline-strong bg-surface-muted font-mono text-mono-xs hover:bg-primary hover:text-on-primary shrink-0">File</a>
+            </div>
+            <div class="py-gutter-sm flex items-center justify-between gap-gutter-sm">
+              <div class="min-w-0">
+                <a href="../resource-details/ResourceDetails.html" class="font-label text-label-lg text-on-surface hover:text-primary block truncate">Inspect AI Evals</a>
+                <span class="font-mono text-mono-xs text-on-surface-muted block truncate">ai-safety-institute.org.uk</span>
+              </div>
+              <a href="../add-resource/AddResource.html" class="px-2 py-0.5 rounded-xs border border-outline-strong bg-surface-muted font-mono text-mono-xs hover:bg-primary hover:text-on-primary shrink-0">File</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- Rediscover from the Attic -->
+        <section class="bg-secondary-container border-2 border-outline-strong rounded-sm p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-mono-xs uppercase text-on-secondary-container">FROM THE ATTIC · 4 MOS AGO</span>
+            <span class="material-symbols-outlined text-[17px] text-secondary" aria-hidden="true">history</span>
+          </div>
+          <a href="../resource-details/ResourceDetails.html" class="font-headline text-headline-md text-on-secondary-container hover:underline">
+            duckdb/duckdb-spatial
+          </a>
+          <p class="font-body text-body-sm text-on-secondary-container">
+            Saved in August when exploring local GeoParquet queries without standing up PostGIS.
+          </p>
+          <div class="pt-1 flex items-center justify-between">
+            <a href="../resource-details/ResourceDetails.html" class="font-label text-label-md text-on-secondary-container underline">Dust off &amp; open →</a>
+          </div>
+        </section>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    function toggleMobileNav() {
+      document.getElementById('mobile-nav').classList.toggle('hidden');
+    }
+
+    function quickDrop(e) {
+      e.preventDefault();
+      var urlInput = document.getElementById('quick-url');
+      var noteInput = document.getElementById('quick-note');
+      var url = urlInput.value.trim();
+      if (!url) return;
+      var label = url.replace(/^https?:\/\/(www\.)?/, '').slice(0, 32);
+      var list = document.getElementById('inbox-list');
+      var row = document.createElement('div');
+      row.className = 'py-gutter-sm flex items-center justify-between gap-gutter-sm';
+      row.innerHTML = '<div class="min-w-0"><a href="../resource-details/ResourceDetails.html" class="font-label text-label-lg text-primary block truncate"></a><span class="font-mono text-mono-xs text-on-surface-muted block truncate">Just dropped</span></div><a href="../add-resource/AddResource.html" class="px-2 py-0.5 rounded-xs border border-outline-strong bg-mustard-container font-mono text-mono-xs shrink-0">File</a>';
+      row.querySelector('a').textContent = label;
+      list.prepend(row);
+      var badge = document.getElementById('inbox-count');
+      badge.textContent = parseInt(badge.textContent, 10) + 1;
+      urlInput.value = '';
+      noteInput.value = '';
+    }
+  </script>
+
+
+</body></html>
