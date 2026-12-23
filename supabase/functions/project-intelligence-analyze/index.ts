@@ -26,7 +26,85 @@ const MAX_GEMINI_RESPONSE_BYTES = 128 * 1024;
 const AUTH_TIMEOUT_MS = 5_000;
 const GEMINI_TIMEOUT_MS = 12_000;
 const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
-const MODEL_ID_RE = /^gemini-[a-z0-9.-]{1,64}$/;
+const MAX_MODEL_ID_LENGTH = 64;
+const MODEL_ID_RE = /^gemini-[a-z0-9]+(?:[.-][a-z0-9]+)*$/;
+const UNSAFE_QUERY_TEXT_RE = /(?:https?|ftp|file|javascript|data|vbscript):|\bwww\./i;
+const CONTROL_CHARS_RE = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;
+const TOKEN_WHITESPACE_OR_CTRL_RE = /[\s\u0000-\u001f\u007f]/;
+
+const ORIGIN_PRIORITY: Record<string, number> = {
+  user_provided: 3,
+  ai_inferred: 2,
+  assumption: 1,
+};
+
+const CAP_PRIORITY_RANK: Record<string, number> = {
+  required: 3,
+  recommended: 2,
+  optional: 1,
+};
+
+const CONSTRAINT_BOOL_KEYS = [
+  'open_source_only',
+  'local_first',
+  'self_hosted',
+  'free_tier_only',
+] as const;
+
+class PayloadTooLargeError extends Error {
+  constructor(message = 'Payload exceeded maximum allowed byte size.') {
+    super(message);
+    this.name = 'PayloadTooLargeError';
+  }
+}
+
+export interface EdgeRuntimeDeps {
+  getEnv?: (key: string) => string | undefined;
+  fetchFn?: typeof fetch;
+  authTimeoutMs?: number;
+  geminiTimeoutMs?: number;
+}
+
+function defaultGetEnv(key: string): string | undefined {
+  const denoGlobal = (globalThis as { Deno?: { env?: { get?: (k: string) => string | undefined } } }).Deno;
+  return denoGlobal?.env?.get?.(key);
+}
+
+export function resolveGeminiModelId(rawModel: string | undefined): string {
+  const trimmed = rawModel?.trim() ?? '';
+  if (!trimmed || trimmed.length > MAX_MODEL_ID_LENGTH) {
+    return DEFAULT_GEMINI_MODEL;
+  }
+  return MODEL_ID_RE.test(trimmed) ? trimmed : DEFAULT_GEMINI_MODEL;
+}
+
+export async function readTextWithByteLimit(
+  stream: ReadableStream<Uint8Array> | null,
+  maxBytes: number,
+): Promise<string> {
+  if (!stream) return '';
+  const reader = stream.getReader();
+  const decoder = new TextDecoder('utf-8');
+  let totalBytes = 0;
+  let result = '';
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel().catch(() => undefined);
+        throw new PayloadTooLargeError(`Stream exceeded ${maxBytes} byte limit.`);
+      }
+      result += decoder.decode(value, { stream: true });
+    }
+    result += decoder.decode();
+    return result;
+  } finally {
+    reader.releaseLock();
+  }
+}
 
 const BUCKETS = new Set([
   'agent',
@@ -93,7 +171,7 @@ const SYSTEM_INSTRUCTION = [
   '7. Generate concise, meaningful discovery_queries suitable for GitHub/Hugging Face/OpenAlex/Crossref/Stack Exchange search (no URLs, no stopword-only phrases).',
 ].join('\n');
 
-const GEMINI_RESPONSE_JSON_SCHEMA = {
+const GEMINI_RESPONSE_SCHEMA = {
   type: 'OBJECT',
   properties: {
     project_summary: { type: 'STRING' },
@@ -230,34 +308,58 @@ function fallbackResponse(
   );
 }
 
-async function fetchWithTimeout(url: string, init: RequestInit, timeoutMs: number): Promise<Response> {
+async function fetchTextWithTimeout(
+  fetchFn: typeof fetch,
+  url: string,
+  init: RequestInit,
+  timeoutMs: number,
+  maxResponseBytes: number,
+): Promise<{ ok: boolean; status: number; text: string }> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    return await fetch(url, { ...init, signal: controller.signal });
+    const res = await fetchFn(url, { ...init, signal: controller.signal });
+    if (!res.ok) {
+      return { ok: false, status: res.status, text: '' };
+    }
+    const text = await readTextWithByteLimit(res.body, maxResponseBytes);
+    return { ok: true, status: res.status, text };
   } finally {
     clearTimeout(timer);
   }
 }
 
-async function verifyJwt(req: Request): Promise<{ ok: true } | { ok: false; status: number; message: string }> {
-  const supabaseUrl = Deno.env.get('SUPABASE_URL');
-  const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY');
+export async function verifyJwt(
+  req: Request,
+  deps: EdgeRuntimeDeps = {},
+): Promise<{ ok: true } | { ok: false; status: number; reason: 'unauthenticated' | 'missing_config'; message: string }> {
+  const getEnv = deps.getEnv ?? defaultGetEnv;
+  const fetchFn = deps.fetchFn ?? globalThis.fetch;
+  const authTimeoutMs = deps.authTimeoutMs ?? AUTH_TIMEOUT_MS;
+
+  const supabaseUrl = getEnv('SUPABASE_URL')?.trim();
+  const supabaseAnonKey = getEnv('SUPABASE_ANON_KEY')?.trim();
   if (!supabaseUrl || !supabaseAnonKey) {
-    return { ok: false, status: 500, message: 'Server auth verification is not configured.' };
+    return {
+      ok: false,
+      status: 500,
+      reason: 'missing_config',
+      message: 'Server auth verification is not configured.',
+    };
   }
 
   const authHeader = req.headers.get('Authorization') ?? req.headers.get('authorization');
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return { ok: false, status: 401, message: 'Missing or invalid Bearer authorization header.' };
+    return { ok: false, status: 401, reason: 'unauthenticated', message: 'Missing or invalid Bearer authorization header.' };
   }
   const token = authHeader.slice(7).trim();
-  if (!token) {
-    return { ok: false, status: 401, message: 'Empty authentication token.' };
+  if (!token || TOKEN_WHITESPACE_OR_CTRL_RE.test(token)) {
+    return { ok: false, status: 401, reason: 'unauthenticated', message: 'Empty or malformed authentication token.' };
   }
 
   try {
-    const res = await fetchWithTimeout(
+    const authRes = await fetchTextWithTimeout(
+      fetchFn,
       `${supabaseUrl.replace(/\/+$/, '')}/auth/v1/user`,
       {
         method: 'GET',
@@ -266,18 +368,19 @@ async function verifyJwt(req: Request): Promise<{ ok: true } | { ok: false; stat
           Authorization: `Bearer ${token}`,
         },
       },
-      AUTH_TIMEOUT_MS,
+      authTimeoutMs,
+      64 * 1024,
     );
-    if (!res.ok) {
-      return { ok: false, status: 401, message: 'Invalid or expired authentication token.' };
+    if (!authRes.ok) {
+      return { ok: false, status: 401, reason: 'unauthenticated', message: 'Invalid or expired authentication token.' };
     }
-    const user = await res.json();
-    if (!user || typeof user !== 'object' || typeof user.id !== 'string' || !user.id) {
-      return { ok: false, status: 401, message: 'Authentication check failed.' };
+    const user = JSON.parse(authRes.text) as Record<string, unknown> | null;
+    if (!user || typeof user !== 'object' || typeof user.id !== 'string' || !user.id.trim()) {
+      return { ok: false, status: 401, reason: 'unauthenticated', message: 'Authentication check failed.' };
     }
     return { ok: true };
   } catch {
-    return { ok: false, status: 401, message: 'Authentication verification failed.' };
+    return { ok: false, status: 401, reason: 'unauthenticated', message: 'Authentication verification failed.' };
   }
 }
 
@@ -288,7 +391,7 @@ interface ValidatedRequest {
   project_context?: { title?: string; description?: string | null } | null;
 }
 
-function validateRequestPayload(raw: unknown): ValidatedRequest | null {
+export function validateRequestPayload(raw: unknown): ValidatedRequest | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const obj = raw as Record<string, unknown>;
   if (typeof obj.idea_prompt !== 'string') return null;
@@ -312,14 +415,29 @@ function validateRequestPayload(raw: unknown): ValidatedRequest | null {
   if (obj.project_context !== undefined && obj.project_context !== null) {
     if (typeof obj.project_context !== 'object' || Array.isArray(obj.project_context)) return null;
     const ctx = obj.project_context as Record<string, unknown>;
-    const title = typeof ctx.title === 'string' ? ctx.title.trim().slice(0, 160) : undefined;
-    const description =
-      typeof ctx.description === 'string'
-        ? ctx.description.trim().slice(0, 1500)
-        : ctx.description === null
-          ? null
-          : undefined;
-    projectContext = { ...(title ? { title } : {}), ...(description !== undefined ? { description } : {}) };
+    let title: string | undefined;
+    if (ctx.title !== undefined) {
+      if (typeof ctx.title !== 'string') return null;
+      const trimmedTitle = ctx.title.trim();
+      if (trimmedTitle.length < 1 || trimmedTitle.length > 160) return null;
+      title = trimmedTitle;
+    }
+    let description: string | null | undefined;
+    if (ctx.description !== undefined) {
+      if (ctx.description === null) {
+        description = null;
+      } else if (typeof ctx.description === 'string') {
+        const trimmedDesc = ctx.description.trim();
+        if (trimmedDesc.length > 1500) return null;
+        description = trimmedDesc;
+      } else {
+        return null;
+      }
+    }
+    projectContext = {
+      ...(title !== undefined ? { title } : {}),
+      ...(description !== undefined ? { description } : {}),
+    };
   }
 
   let constraints: Record<string, unknown> | undefined;
@@ -327,22 +445,33 @@ function validateRequestPayload(raw: unknown): ValidatedRequest | null {
     if (!obj.constraints || typeof obj.constraints !== 'object' || Array.isArray(obj.constraints)) return null;
     const c = obj.constraints as Record<string, unknown>;
     const out: Record<string, unknown> = {};
-    for (const key of ['open_source_only', 'local_first', 'self_hosted', 'free_tier_only']) {
-      if (typeof c[key] === 'boolean') out[key] = c[key];
+    for (const key of CONSTRAINT_BOOL_KEYS) {
+      if (c[key] !== undefined) {
+        if (typeof c[key] !== 'boolean') return null;
+        out[key] = c[key];
+      }
     }
-    if (Array.isArray(c.exclusions)) {
-      out.exclusions = c.exclusions
-        .filter((v): v is string => typeof v === 'string')
-        .map((v) => v.trim().slice(0, 60))
-        .filter(Boolean)
-        .slice(0, 20);
+    if (c.exclusions !== undefined) {
+      if (!Array.isArray(c.exclusions) || c.exclusions.length > 20) return null;
+      const exclusions: string[] = [];
+      for (const v of c.exclusions) {
+        if (typeof v !== 'string') return null;
+        const clean = v.trim();
+        if (clean.length < 1 || clean.length > 60) return null;
+        exclusions.push(clean);
+      }
+      out.exclusions = exclusions;
     }
-    if (Array.isArray(c.preferred_languages)) {
-      out.preferred_languages = c.preferred_languages
-        .filter((v): v is string => typeof v === 'string')
-        .map((v) => v.trim().slice(0, 30))
-        .filter(Boolean)
-        .slice(0, 10);
+    if (c.preferred_languages !== undefined) {
+      if (!Array.isArray(c.preferred_languages) || c.preferred_languages.length > 10) return null;
+      const langs: string[] = [];
+      for (const v of c.preferred_languages) {
+        if (typeof v !== 'string') return null;
+        const clean = v.trim();
+        if (clean.length < 1 || clean.length > 30) return null;
+        langs.push(clean);
+      }
+      out.preferred_languages = langs;
     }
     constraints = out;
   }
@@ -359,15 +488,42 @@ function isNonEmptyString(val: unknown, max: number): val is string {
   return typeof val === 'string' && val.trim().length >= 1 && val.trim().length <= max;
 }
 
-function isMeaningfulQuery(raw: string): boolean {
-  const trimmed = raw.trim();
+export function isMeaningfulQuery(raw: string): boolean {
+  const trimmed = raw.trim().replace(/\s+/g, ' ');
   if (trimmed.length < 3 || trimmed.length > 200) return false;
-  if (/https?:\/\/|www\./i.test(trimmed)) return false;
+  if (CONTROL_CHARS_RE.test(raw)) return false;
+  if (UNSAFE_QUERY_TEXT_RE.test(trimmed)) return false;
   const tokens = trimmed
     .toLowerCase()
     .split(/[^a-z0-9+#.-]+/)
     .filter((t) => t.length >= 2 && !QUERY_STOPWORDS.has(t));
   return tokens.length >= 1;
+}
+
+function normalizeTermList(terms: string[], max: number): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const term of terms) {
+    const clean = term.trim().toLowerCase();
+    if (!clean || seen.has(clean)) continue;
+    seen.add(clean);
+    out.push(clean);
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+function dedupeStringsCaseInsensitive(values: string[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const v of values) {
+    const clean = v.trim();
+    const key = clean.toLowerCase();
+    if (!clean || seen.has(key)) continue;
+    seen.add(key);
+    out.push(clean);
+  }
+  return out;
 }
 
 function validateRequirementList(raw: unknown, maxItems: number): Array<Record<string, unknown>> | null {
@@ -391,7 +547,7 @@ function validateRequirementList(raw: unknown, maxItems: number): Array<Record<s
   return out;
 }
 
-function validateGeminiAnalysis(raw: unknown): Record<string, unknown> | null {
+export function validateGeminiAnalysis(raw: unknown): Record<string, unknown> | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const obj = raw as Record<string, unknown>;
   for (const key of Object.keys(obj)) {
@@ -427,7 +583,18 @@ function validateGeminiAnalysis(raw: unknown): Record<string, unknown> | null {
   }
 
   if (!Array.isArray(obj.required_capabilities) || obj.required_capabilities.length > 20) return null;
-  const capabilities: Array<Record<string, unknown>> = [];
+  const capMap = new Map<string, {
+    id: string;
+    label: string;
+    bucket: string;
+    priority: string;
+    origin: string;
+    match_terms: string[];
+    required_evidence_terms: string[];
+    reason: string;
+  }>();
+  const idToKey = new Map<string, string>();
+
   for (const rawCap of obj.required_capabilities) {
     if (!rawCap || typeof rawCap !== 'object' || Array.isArray(rawCap)) return null;
     const cap = rawCap as Record<string, unknown>;
@@ -455,19 +622,49 @@ function validateGeminiAnalysis(raw: unknown): Record<string, unknown> | null {
       if (!isNonEmptyString(t, 60)) return null;
       reqTerms.push(t.trim().toLowerCase());
     }
-    capabilities.push({
-      id: cap.id.trim().toLowerCase(),
-      label: cap.label.trim(),
+
+    const normId = cap.id.trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-');
+    const cleanLabel = cap.label.trim();
+    const labelKey = `${cap.bucket}::${cleanLabel.toLowerCase().replace(/\s+/g, ' ')}`;
+    const existingKey = idToKey.get(normId) ?? (capMap.has(labelKey) ? labelKey : undefined);
+
+    if (existingKey) {
+      const existing = capMap.get(existingKey)!;
+      const bestPriority =
+        CAP_PRIORITY_RANK[cap.priority] > CAP_PRIORITY_RANK[existing.priority]
+          ? cap.priority
+          : existing.priority;
+      const bestOrigin =
+        ORIGIN_PRIORITY[cap.origin] > ORIGIN_PRIORITY[existing.origin]
+          ? cap.origin
+          : existing.origin;
+      capMap.set(existingKey, {
+        ...existing,
+        priority: bestPriority,
+        origin: bestOrigin,
+        match_terms: normalizeTermList([...existing.match_terms, ...matchTerms], 12),
+        required_evidence_terms: normalizeTermList([...existing.required_evidence_terms, ...reqTerms], 6),
+        reason: existing.reason.length >= cap.reason.trim().length ? existing.reason : cap.reason.trim(),
+      });
+      idToKey.set(normId, existingKey);
+      continue;
+    }
+
+    capMap.set(labelKey, {
+      id: normId,
+      label: cleanLabel,
       bucket: cap.bucket,
       priority: cap.priority,
       origin: cap.origin,
-      match_terms: Array.from(new Set(matchTerms)),
-      required_evidence_terms: Array.from(new Set(reqTerms)),
+      match_terms: normalizeTermList(matchTerms, 12),
+      required_evidence_terms: normalizeTermList(reqTerms, 6),
       reason: cap.reason.trim(),
     });
+    idToKey.set(normId, labelKey);
   }
 
   if (!Array.isArray(obj.discovery_queries) || obj.discovery_queries.length > 12) return null;
+  const querySeen = new Set<string>();
   const queries: Array<Record<string, unknown>> = [];
   for (const rawQ of obj.discovery_queries) {
     if (!rawQ || typeof rawQ !== 'object' || Array.isArray(rawQ)) return null;
@@ -484,9 +681,13 @@ function validateGeminiAnalysis(raw: unknown): Record<string, unknown> | null {
     if (!Array.isArray(q.target_discovery_sources) || q.target_discovery_sources.length > 6) return null;
     if (!q.target_discovery_kinds.every((k) => typeof k === 'string' && DISCOVERY_KINDS.has(k))) return null;
     if (!q.target_discovery_sources.every((s) => typeof s === 'string' && DISCOVERY_SOURCES.has(s))) return null;
+    const normalizedQuery = q.query.trim().replace(/\s+/g, ' ');
+    const queryKey = `${q.bucket}::${normalizedQuery.toLowerCase()}`;
+    if (querySeen.has(queryKey)) continue;
+    querySeen.add(queryKey);
     queries.push({
       bucket: q.bucket,
-      query: q.query.trim().replace(/\s+/g, ' '),
+      query: normalizedQuery,
       reason: q.reason.trim(),
       target_discovery_kinds: Array.from(new Set(q.target_discovery_kinds as string[])),
       target_discovery_sources: Array.from(new Set(q.target_discovery_sources as string[])),
@@ -500,15 +701,22 @@ function validateGeminiAnalysis(raw: unknown): Record<string, unknown> | null {
     functional_requirements: functionalReqs,
     non_functional_requirements: nonFunctionalReqs,
     technical_constraints: technicalConstraints,
-    required_capabilities: capabilities,
+    required_capabilities: Array.from(capMap.values()),
     architecture_considerations: archConsiderations,
-    important_assumptions: Array.from(new Set(assumptions)),
-    ambiguities: Array.from(new Set(ambiguities)),
+    important_assumptions: dedupeStringsCaseInsensitive(assumptions),
+    ambiguities: dedupeStringsCaseInsensitive(ambiguities),
     discovery_queries: queries,
   };
 }
 
-Deno.serve(async (req: Request) => {
+export async function handleProjectIntelligenceRequest(
+  req: Request,
+  deps: EdgeRuntimeDeps = {},
+): Promise<Response> {
+  const getEnv = deps.getEnv ?? defaultGetEnv;
+  const fetchFn = deps.fetchFn ?? globalThis.fetch;
+  const geminiTimeoutMs = deps.geminiTimeoutMs ?? GEMINI_TIMEOUT_MS;
+
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: CORS_HEADERS });
   }
@@ -516,24 +724,27 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ error: 'Method not allowed.' }, 405);
   }
 
-  const auth = await verifyJwt(req);
+  const auth = await verifyJwt(req, deps);
   if (!auth.ok) {
-    return fallbackResponse('unauthenticated', auth.message, auth.status);
+    return fallbackResponse(auth.reason, auth.message, auth.status);
   }
 
-  const contentLength = Number(req.headers.get('content-length') ?? '0');
-  if (Number.isFinite(contentLength) && contentLength > MAX_REQUEST_BYTES) {
-    return jsonResponse({ error: 'Request payload exceeds 16 KB limit.' }, 413);
+  const rawContentLength = req.headers.get('content-length');
+  if (rawContentLength !== null) {
+    const contentLength = Number(rawContentLength);
+    if (Number.isFinite(contentLength) && contentLength > MAX_REQUEST_BYTES) {
+      return jsonResponse({ error: 'Request payload exceeds 16 KB limit.' }, 413);
+    }
   }
 
   let rawBodyText: string;
   try {
-    rawBodyText = await req.text();
-  } catch {
+    rawBodyText = await readTextWithByteLimit(req.body, MAX_REQUEST_BYTES);
+  } catch (err) {
+    if (err instanceof PayloadTooLargeError) {
+      return jsonResponse({ error: 'Request payload exceeds 16 KB limit.' }, 413);
+    }
     return jsonResponse({ error: 'Unable to read request body.' }, 400);
-  }
-  if (new TextEncoder().encode(rawBodyText).byteLength > MAX_REQUEST_BYTES) {
-    return jsonResponse({ error: 'Request payload exceeds 16 KB limit.' }, 413);
   }
 
   let parsedBody: unknown;
@@ -548,7 +759,7 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ error: 'Invalid request payload.' }, 400);
   }
 
-  const apiKey = Deno.env.get('GEMINI_API_KEY')?.trim();
+  const apiKey = getEnv('GEMINI_API_KEY')?.trim();
   if (!apiKey) {
     return fallbackResponse(
       'missing_config',
@@ -557,12 +768,12 @@ Deno.serve(async (req: Request) => {
     );
   }
 
-  const envModel = Deno.env.get('GEMINI_MODEL')?.trim();
-  const modelId = envModel && MODEL_ID_RE.test(envModel) ? envModel : DEFAULT_GEMINI_MODEL;
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent`;
+  const modelId = resolveGeminiModelId(getEnv('GEMINI_MODEL'));
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent`;
 
   try {
-    const geminiRes = await fetchWithTimeout(
+    const geminiRes = await fetchTextWithTimeout(
+      fetchFn,
       endpoint,
       {
         method: 'POST',
@@ -582,13 +793,14 @@ Deno.serve(async (req: Request) => {
           ],
           generationConfig: {
             responseMimeType: 'application/json',
-            responseJsonSchema: GEMINI_RESPONSE_JSON_SCHEMA,
+            responseSchema: GEMINI_RESPONSE_SCHEMA,
             temperature: 0.1,
             maxOutputTokens: 2048,
           },
         }),
       },
-      GEMINI_TIMEOUT_MS,
+      geminiTimeoutMs,
+      MAX_GEMINI_RESPONSE_BYTES,
     );
 
     if (geminiRes.status === 429) {
@@ -598,10 +810,7 @@ Deno.serve(async (req: Request) => {
       return fallbackResponse('provider_error', `Gemini API returned HTTP ${geminiRes.status}; using deterministic fallback.`, 200);
     }
 
-    const rawProviderText = await geminiRes.text();
-    if (rawProviderText.length > MAX_GEMINI_RESPONSE_BYTES) {
-      return fallbackResponse('schema_invalid', 'Gemini response exceeded maximum allowed size.', 200);
-    }
+    const rawProviderText = geminiRes.text;
 
     let providerJson: Record<string, unknown>;
     try {
@@ -642,9 +851,17 @@ Deno.serve(async (req: Request) => {
       200,
     );
   } catch (err) {
+    if (err instanceof PayloadTooLargeError) {
+      return fallbackResponse('schema_invalid', 'Gemini response exceeded maximum allowed size.', 200);
+    }
     if (err instanceof Error && err.name === 'AbortError') {
       return fallbackResponse('timeout', 'Gemini analysis timed out; using deterministic fallback.', 200);
     }
     return fallbackResponse('network_error', 'Gemini request failed; using deterministic fallback.', 200);
   }
-});
+}
+
+const denoGlobal = (globalThis as { Deno?: { serve?: (handler: (req: Request) => Response | Promise<Response>) => void } }).Deno;
+if (typeof denoGlobal?.serve === 'function') {
+  denoGlobal.serve((req: Request) => handleProjectIntelligenceRequest(req));
+}

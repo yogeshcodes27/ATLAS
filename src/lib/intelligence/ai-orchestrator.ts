@@ -6,7 +6,12 @@ import {
 import { extractCapabilities } from './capability-extractor';
 import { runDeterministicIntelligence } from './orchestrator';
 import { analyzeProjectRequirements } from './requirement-analyzer';
-import { intelligenceInputSchema, isMeaningfulSearchQuery, projectAnalysisResponseSchema } from './schemas';
+import {
+  intelligenceInputSchema,
+  isMeaningfulSearchQuery,
+  normalizeAiProjectAnalysis,
+  projectAnalysisResponseSchema,
+} from './schemas';
 import {
   toDbAnalysisMode,
   type AiProjectAnalysis,
@@ -90,8 +95,17 @@ export async function runProjectIntelligenceWithAi(
           message: 'AI analysis payload failed schema validation; using deterministic fallback.',
           analyzed_at: new Date().toISOString(),
         };
+      } else if (checked.data.analysis_mode === 'gemini' && checked.data.analysis) {
+        analysisResponse = {
+          ...checked.data,
+          analysis: normalizeAiProjectAnalysis(checked.data.analysis),
+        };
       } else {
-        analysisResponse = checked.data;
+        analysisResponse = {
+          ...checked.data,
+          model_id: null,
+          analysis: null,
+        };
       }
     } catch (err) {
       analysisResponse = {

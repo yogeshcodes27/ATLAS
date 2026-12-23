@@ -16,6 +16,45 @@ import type {
 } from './types';
 
 const DEFAULT_EDGE_TIMEOUT_MS = 16_000;
+const MAX_EDGE_RESPONSE_BYTES = 256 * 1024;
+
+class ResponseTooLargeError extends Error {
+  constructor() {
+    super('Edge Function response exceeded maximum allowed byte size.');
+    this.name = 'ResponseTooLargeError';
+  }
+}
+
+async function readResponseWithByteLimit(res: Response, maxBytes: number): Promise<string> {
+  if (!res.body) {
+    const text = await res.text();
+    if (new TextEncoder().encode(text).byteLength > maxBytes) {
+      throw new ResponseTooLargeError();
+    }
+    return text;
+  }
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder('utf-8');
+  let totalBytes = 0;
+  let result = '';
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel().catch(() => undefined);
+        throw new ResponseTooLargeError();
+      }
+      result += decoder.decode(value, { stream: true });
+    }
+    result += decoder.decode();
+    return result;
+  } finally {
+    reader.releaseLock();
+  }
+}
 
 export class ProjectAnalysisAuthError extends Error {
   constructor(message = 'You must be signed in to run Gemini project analysis.') {
@@ -225,7 +264,7 @@ export async function invokeProjectAnalysis(
       return makeFallback('provider_error', `Edge Function returned HTTP ${res.status}; using deterministic fallback.`);
     }
 
-    const rawText = await res.text();
+    const rawText = await readResponseWithByteLimit(res, MAX_EDGE_RESPONSE_BYTES);
     if (!rawText.trim()) {
       return makeFallback('empty_response', 'Edge Function returned an empty response; using deterministic fallback.');
     }
@@ -266,6 +305,9 @@ export async function invokeProjectAnalysis(
   } catch (err) {
     if (err instanceof ProjectAnalysisAuthError) {
       throw err;
+    }
+    if (err instanceof ResponseTooLargeError) {
+      return makeFallback('schema_invalid', 'AI analysis response exceeded maximum allowed size; using deterministic fallback.');
     }
     if (err instanceof Error && err.name === 'AbortError') {
       return makeFallback('timeout', 'Gemini analysis request timed out; using deterministic fallback.');

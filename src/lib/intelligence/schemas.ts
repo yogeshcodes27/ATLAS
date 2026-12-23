@@ -225,11 +225,13 @@ const QUERY_STOPWORDS = new Set([
   'app', 'project', 'tool', 'tools', 'best', 'good', 'something', 'stuff',
 ]);
 
-const URL_IN_TEXT_RE = /https?:\/\/|www\./i;
+const URL_IN_TEXT_RE = /(?:https?|ftp|file|javascript|data|vbscript):|\bwww\./i;
+const CONTROL_CHARS_RE = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;
 
 export const isMeaningfulSearchQuery = (raw: string): boolean => {
-  const trimmed = raw.trim();
+  const trimmed = raw.trim().replace(/\s+/g, ' ');
   if (trimmed.length < 3 || trimmed.length > 200) return false;
+  if (CONTROL_CHARS_RE.test(raw)) return false;
   if (URL_IN_TEXT_RE.test(trimmed)) return false;
   const tokens = trimmed
     .toLowerCase()
@@ -438,7 +440,7 @@ export function parseAndNormalizeGeminiAnalysis(rawText: string | null | undefin
   if (typeof rawText !== 'string' || rawText.trim().length === 0) {
     return { ok: false, reason: 'empty_response', message: 'Gemini returned an empty response.' };
   }
-  if (rawText.length > MAX_GEMINI_JSON_BYTES) {
+  if (new TextEncoder().encode(rawText).byteLength > MAX_GEMINI_JSON_BYTES) {
     return { ok: false, reason: 'schema_invalid', message: 'Gemini response exceeded maximum allowed size.' };
   }
 
