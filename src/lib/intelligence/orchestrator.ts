@@ -1,3 +1,4 @@
+import { containsDiscoveryTerm } from '@/lib/discovery/normalizer';
 import { runMultiSourceDiscovery } from '@/lib/discovery/orchestrator';
 import type { DiscoveredResource, DiscoveryResponse } from '@/lib/discovery/types';
 import { normalizeDoi } from '@/lib/text';
@@ -100,11 +101,16 @@ function adaptDiscoveryItems(
     }
 
     const bucket = mapDiscoveryKindToBucket(item);
+    const hay = `${item.title} ${item.description ?? ''} ${item.topics.join(' ')} ${(item.cachedReadme?.content ?? item.sourceContent?.content ?? '').slice(0, 4000)}`;
     const matchingCaps = capabilities.filter((c) => {
       if (c.bucket !== bucket) return false;
-      const hay = `${item.title} ${item.description ?? ''} ${item.topics.join(' ')} ${(item.cachedReadme?.content ?? item.sourceContent?.content ?? '').slice(0, 4000)}`.toLowerCase();
-      return c.match_terms.some((t) => hay.includes(t.toLowerCase()));
+      return c.match_terms.some((t) => containsDiscoveryTerm(hay, t));
     });
+    const matchedTerms = Array.from(
+      new Set(
+        matchingCaps.flatMap((c) => c.match_terms.filter((t) => containsDiscoveryTerm(hay, t))),
+      ),
+    );
 
     const isRef = bucket === 'paper' || bucket === 'docs';
     const evidenceSource: EvidenceRecord['source'] = item.cachedReadme?.content
@@ -189,11 +195,11 @@ function adaptDiscoveryItems(
           snippet: item.evidenceSnippet,
           source_url: item.canonicalUrl,
           verified_at: item.lastVerifiedAt,
-          matched_terms: matchingCaps.flatMap((c) => c.match_terms).slice(0, 6),
+          matched_terms: matchedTerms.slice(0, 6),
         },
       ],
       matched_capability_ids: matchingCaps.map((c) => c.id),
-      matched_terms: matchingCaps.flatMap((c) => c.match_terms).slice(0, 8),
+      matched_terms: matchedTerms.slice(0, 8),
       precomputed_quality: adaptDiscoveryQuality(item),
       metadata: {
         origin: 'discovery',

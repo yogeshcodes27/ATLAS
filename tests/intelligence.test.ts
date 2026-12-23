@@ -12,11 +12,13 @@ import {
   isValidPublicHttpUrl,
   matchEcosystemRegistry,
   matchLibraryResources,
+  rankAndFilterRecommendations,
   resolveAvailabilityState,
   runDeterministicIntelligence,
   type EcosystemToolRecord,
   type LibraryCandidateRecord,
   type RecommendationCandidate,
+  type RecommendationItem,
   type UserToolStateRecord,
 } from '@/lib/intelligence';
 import type { DiscoveryConnector, DiscoveryResponse } from '@/lib/discovery/types';
@@ -629,5 +631,281 @@ describe('End-to-end deterministic orchestrator & fault tolerance', () => {
     assert.equal(ds.quality_breakdown.score, null);
     assert.equal(ds.antigravity_mode, 'not_applicable');
     assert.equal(ds.claude_code_mode, 'not_applicable');
+  });
+
+  it('uses word-boundary matching so short terms like "ai" and "go" never match unrelated substrings', async () => {
+    const response: DiscoveryResponse = {
+      intent: analyzeProjectRequirements({ idea_prompt: 'Build a Go CLI tool for AI workflows' }).base_intent,
+      totalBeforeFilter: 1,
+      cacheHitAny: false,
+      executedAt: RECENT_ISO,
+      statuses: [
+        {
+          source: 'github',
+          label: 'GitHub',
+          status: 'ok',
+          count: 1,
+          cached: false,
+          latencyMs: 10,
+          filterOrigins: {
+            query: 'api',
+            resourceKind: 'api',
+            language: 'local',
+            updatedWithin: 'local',
+            tech: 'local',
+            minRelevance: 'local',
+            savedState: 'local',
+          },
+        },
+      ],
+      results: [
+        {
+          id: 'github:unrelated-substr',
+          externalId: '555000',
+          source: 'github',
+          resourceKind: 'repo',
+          saveResourceType: 'tool',
+          title: 'example/email-goal-cargo',
+          description: 'Maintains daily email drafts and cargo goal templates for teams.',
+          canonicalUrl: 'https://github.com/example/email-goal-cargo',
+          author: 'example',
+          topics: ['email', 'cargo', 'goal'],
+          publishedAt: RECENT_ISO,
+          updatedAt: RECENT_ISO,
+          license: 'MIT',
+          hasDocumentation: true,
+          nativeMetrics: { stars: 500, forks: 40, archived: false, language: 'Ruby' },
+          lastVerifiedAt: RECENT_ISO,
+          metricAvailability: { stars: true },
+          relevanceScore: 10,
+          relevanceTier: 'weak',
+          relevanceExplanation: 'Low overlap',
+          evidenceSnippet: null,
+          qualityScore: 80,
+          qualityExplanation: 'Quality 80/100',
+          qualitySignalsUsed: ['stars'],
+          qualitySignalsMissing: [],
+          normalizedPopularity: 1,
+          maintenanceScore: 100,
+        },
+      ],
+    };
+
+    const res = await runDeterministicIntelligence(
+      { idea_prompt: 'Build a Go CLI tool for AI workflows' },
+      { runDiscovery: async () => response },
+      { minRelevanceScore: 0 },
+    );
+
+    const unrelated = res.recommendations.find((r) => r.source_url === 'https://github.com/example/email-goal-cargo');
+    assert.equal(unrelated, undefined);
+    const toolEmpty = res.empty_categories.find((e) => e.bucket === 'tool');
+    assert.ok(toolEmpty);
+    assert.match(toolEmpty.reason, /below the relevance threshold|No verified/i);
+  });
+
+  it('gives Library priority over Registry and Live Discovery while enriching ownership with Registry metadata', async () => {
+    const libSupa = makeLibraryItem({
+      id: 'lib-supa-priority',
+      url: 'https://mcp.supabase.com/mcp',
+      normalized_url: 'mcp.supabase.com/mcp',
+      title: 'Supabase MCP (Saved)',
+      source_platform: 'web',
+      external_id: 'supabase-mcp',
+      description: 'My saved Supabase MCP server for PostgreSQL schemas.',
+      readme_content: null,
+      source_metadata: {},
+    });
+
+    const liveSupa: DiscoveryResponse = {
+      intent: analyzeProjectRequirements({ idea_prompt: 'Supabase PostgreSQL MCP server' }).base_intent,
+      totalBeforeFilter: 1,
+      cacheHitAny: false,
+      executedAt: RECENT_ISO,
+      statuses: [
+        {
+          source: 'github',
+          label: 'GitHub',
+          status: 'ok',
+          count: 1,
+          cached: false,
+          latencyMs: 5,
+          filterOrigins: {
+            query: 'api',
+            resourceKind: 'api',
+            language: 'local',
+            updatedWithin: 'local',
+            tech: 'local',
+            minRelevance: 'local',
+            savedState: 'local',
+          },
+        },
+      ],
+      results: [
+        {
+          id: 'github:supabase-mcp-dup',
+          externalId: 'supabase-mcp',
+          source: 'github',
+          resourceKind: 'repo',
+          saveResourceType: 'mcp',
+          title: 'Supabase MCP (Live)',
+          description: 'Live API Supabase MCP entry.',
+          canonicalUrl: 'https://mcp.supabase.com/mcp',
+          author: 'supabase',
+          topics: ['supabase', 'mcp'],
+          publishedAt: RECENT_ISO,
+          updatedAt: RECENT_ISO,
+          license: 'MIT',
+          hasDocumentation: true,
+          nativeMetrics: { stars: 999 },
+          lastVerifiedAt: RECENT_ISO,
+          metricAvailability: {},
+          relevanceScore: 80,
+          relevanceTier: 'strong',
+          relevanceExplanation: 'Matches supabase mcp',
+          evidenceSnippet: null,
+          qualityScore: 90,
+          qualityExplanation: 'Quality 90/100',
+          qualitySignalsUsed: ['stars'],
+          qualitySignalsMissing: [],
+          normalizedPopularity: 1,
+          maintenanceScore: 95,
+        },
+      ],
+    };
+
+    const res = await runDeterministicIntelligence(
+      {
+        idea_prompt: 'Build a Supabase PostgreSQL app with MCP server using Antigravity and Claude Code',
+        preferred_agents: ['antigravity', 'claude_code'],
+      },
+      {
+        getLibraryResources: async () => [libSupa],
+        getEcosystemTools: async () => [makeRegistryTool()],
+        getUserToolStates: async () => [
+          {
+            id: 'state-installed-1',
+            canonical_key: 'ecosystem:supabase-mcp',
+            resource_id: libSupa.id,
+            ecosystem_tool_id: '00000000-0000-4000-8000-000000000001',
+            project_id: null,
+            install_state: 'installed',
+            install_scope: 'global',
+          },
+        ],
+        runDiscovery: async () => liveSupa,
+      },
+    );
+
+    const matches = res.recommendations.filter((r) => r.source_url === 'https://mcp.supabase.com/mcp');
+    assert.equal(matches.length, 1);
+    const merged = matches[0];
+    assert.equal(merged.verification_level, 'user_library');
+    assert.equal(merged.resource_id, libSupa.id);
+    assert.equal(merged.ecosystem_tool_id, '00000000-0000-4000-8000-000000000001');
+    assert.equal(merged.antigravity_mode, 'native_marketplace');
+    assert.equal(merged.antigravity_command, 'agy plugin install supabase@antigravity-plugins-partners');
+    assert.equal(merged.claude_code_mode, 'generic_mcp');
+    assert.equal(merged.availability_state, 'installed');
+    assert.ok(merged.also_seen_in.includes('registry_verified'));
+    assert.ok(merged.also_seen_in.includes('live_api_verified'));
+  });
+
+  it('ranks higher relevance above higher quality (including null quality) and explains empty buckets', () => {
+    const base: RecommendationItem = {
+      bucket: 'library',
+      title: 'High-relevance / unknown-quality library',
+      source_url: 'https://example.org/high-rel',
+      source_platform: 'web',
+      external_id: null,
+      resource_id: 'res-a',
+      ecosystem_tool_id: null,
+      integration_mode: 'manual_install',
+      antigravity_mode: 'not_applicable',
+      antigravity_setup: null,
+      antigravity_command: null,
+      claude_code_mode: 'not_applicable',
+      claude_code_setup: null,
+      claude_code_command: null,
+      supported_agents: [],
+      verification_level: 'user_library',
+      relevance_score: 88,
+      quality_score: null,
+      purpose: 'Directly matches required capability.',
+      relevance_reason: 'Relevance 88/100 (strong).',
+      compatibility_tags: [],
+      setup_method: 'Review upstream docs.',
+      setup_command: null,
+      limitations: 'No quality metadata.',
+      metadata: {},
+      user_decision: 'none',
+      availability_state: 'saved',
+      install_state: null,
+      relevance_tier: 'strong',
+      relevance_breakdown: {
+        score: 88,
+        tier: 'strong',
+        explanation: 'Relevance 88/100 (strong).',
+        requirement_match: 30,
+        capability_coverage: 30,
+        context_suitability: 15,
+        technical_compatibility: 13,
+        exclusion_penalty: 0,
+        matched_capability_ids: ['supporting-libraries'],
+        matched_terms: ['python'],
+      },
+      quality_breakdown: {
+        score: null,
+        explanation: 'Quality unknown.',
+        signals_used: [],
+        signals_missing: ['source reliability'],
+        source_reliability: null,
+        documentation_quality: null,
+        maintenance_evidence: null,
+        verification_confidence: null,
+      },
+      evidence: [],
+      also_seen_in: [],
+    };
+
+    const lowerRelHighQuality: RecommendationItem = {
+      ...base,
+      title: 'Lower-relevance / high-quality library',
+      source_url: 'https://example.org/high-qual',
+      resource_id: 'res-b',
+      relevance_score: 58,
+      quality_score: 98,
+      relevance_tier: 'partial',
+      relevance_breakdown: { ...base.relevance_breakdown, score: 58, tier: 'partial' },
+      quality_breakdown: { ...base.quality_breakdown, score: 98, explanation: 'Quality 98/100.' },
+    };
+
+    const weakUnrelated: RecommendationItem = {
+      ...base,
+      bucket: 'paper',
+      title: 'Unrelated weak paper',
+      source_url: 'https://example.org/weak-paper',
+      resource_id: 'res-c',
+      relevance_score: 20,
+      quality_score: 95,
+      relevance_tier: 'weak',
+      relevance_breakdown: { ...base.relevance_breakdown, score: 20, tier: 'weak' },
+      quality_breakdown: { ...base.quality_breakdown, score: 95, explanation: 'Quality 95/100.' },
+    };
+
+    const ranked = rankAndFilterRecommendations(
+      [lowerRelHighQuality, base, weakUnrelated],
+      ['library', 'paper'],
+      [],
+    );
+
+    assert.equal(ranked.byBucket.library.length, 2);
+    assert.equal(ranked.byBucket.library[0].title, 'High-relevance / unknown-quality library');
+    assert.equal(ranked.byBucket.library[0].quality_score, null);
+    assert.equal(ranked.byBucket.library[1].quality_score, 98);
+    assert.equal(ranked.byBucket.paper.length, 0);
+    assert.equal(ranked.emptyCategories.length, 1);
+    assert.equal(ranked.emptyCategories[0].bucket, 'paper');
+    assert.match(ranked.emptyCategories[0].reason, /below the relevance threshold/i);
   });
 });
