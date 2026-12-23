@@ -7,3 +7,5 @@ export * from './registry-matcher';
 export * from './deduplicator';
 export * from './recommendation-ranker';
 export * from './orchestrator';
+export * from './ai-client';
+export * from './ai-orchestrator';

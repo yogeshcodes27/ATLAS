@@ -269,8 +269,25 @@ export async function runDeterministicIntelligence(
   const parsedInput = intelligenceInputSchema.parse(rawInput);
   const preferredAgents = parsedInput.preferred_agents;
   const requirements = analyzeProjectRequirements(parsedInput);
-  const capabilities = extractCapabilities(requirements, preferredAgents);
+  const capabilities =
+    options.externalCapabilities && options.externalCapabilities.length > 0
+      ? options.externalCapabilities
+      : extractCapabilities(requirements, preferredAgents);
   const brief = buildBriefSummary(requirements, capabilities);
+
+  // Merge validated external discovery query terms ONLY as search concepts (never unverified facts)
+  const discoveryIntent =
+    options.externalDiscoveryQueries && options.externalDiscoveryQueries.length > 0
+      ? {
+          ...requirements.base_intent,
+          expandedConcepts: Array.from(
+            new Set([
+              ...requirements.base_intent.expandedConcepts,
+              ...options.externalDiscoveryQueries.map((q) => q.query),
+            ]),
+          ).slice(0, 16),
+        }
+      : requirements.base_intent;
 
   const sourceStatuses: SourceRunStatus[] = [];
   const warnings: string[] = [];
@@ -287,14 +304,19 @@ export async function runDeterministicIntelligence(
   const startStates = Date.now();
   const startDisc = Date.now();
 
+  const shouldRunDiscovery =
+    hasDiscoverySource &&
+    (!requirements.is_ambiguous ||
+      Boolean(options.externalDiscoveryQueries && options.externalDiscoveryQueries.length > 0));
+
   const [libSettled, regSettled, statesSettled, discSettled] = await Promise.allSettled([
     dataSources.getLibraryResources ? dataSources.getLibraryResources() : Promise.resolve([] as LibraryCandidateRecord[]),
     dataSources.getEcosystemTools ? dataSources.getEcosystemTools() : Promise.resolve([] as EcosystemToolRecord[]),
     dataSources.getUserToolStates ? dataSources.getUserToolStates() : Promise.resolve([] as UserToolStateRecord[]),
-    hasDiscoverySource && !requirements.is_ambiguous
+    shouldRunDiscovery
       ? dataSources.runDiscovery
-        ? dataSources.runDiscovery(requirements.base_intent, options.signal)
-        : runMultiSourceDiscovery(requirements.base_intent, dataSources.discoveryConnectors ?? [], {
+        ? dataSources.runDiscovery(discoveryIntent, options.signal)
+        : runMultiSourceDiscovery(discoveryIntent, dataSources.discoveryConnectors ?? [], {
             filters: {
               resourceKinds: discoveryTargets.kinds.length > 0 ? discoveryTargets.kinds : undefined,
               sources: discoveryTargets.sources.length > 0 ? discoveryTargets.sources : undefined,

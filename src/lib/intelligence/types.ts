@@ -72,6 +72,94 @@ export type RecommendationDecision = 'none' | 'saved' | 'linked' | 'dismissed';
 
 export type AnalysisMode = 'deterministic';
 
+/**
+ * Phase 3 analysis modes returned by the Edge Function and AI client bridge.
+ * Mapped cleanly onto Phase 1 `project_intelligence_runs.analysis_mode`
+ * ('ai' | 'deterministic') via `toDbAnalysisMode()`.
+ */
+export type Phase3AnalysisMode = 'gemini' | 'deterministic_fallback';
+
+export type DbAnalysisMode = 'ai' | 'deterministic';
+
+export function toDbAnalysisMode(mode: Phase3AnalysisMode): DbAnalysisMode {
+  return mode === 'gemini' ? 'ai' : 'deterministic';
+}
+
+export type RequirementOrigin = 'user_provided' | 'ai_inferred' | 'assumption';
+
+export type GeminiFallbackReason =
+  | 'missing_config'
+  | 'unauthenticated'
+  | 'network_error'
+  | 'timeout'
+  | 'rate_limited'
+  | 'provider_error'
+  | 'malformed_json'
+  | 'schema_invalid'
+  | 'empty_response';
+
+export interface AnalyzedRequirementItem {
+  text: string;
+  origin: RequirementOrigin;
+  category?: string;
+}
+
+export interface AnalyzedCapability {
+  id: string;
+  label: string;
+  bucket: IntelligenceBucket;
+  priority: 'required' | 'recommended' | 'optional';
+  origin: RequirementOrigin;
+  match_terms: string[];
+  required_evidence_terms: string[];
+  reason: string;
+}
+
+export interface DiscoverySearchQuery {
+  bucket: IntelligenceBucket;
+  query: string;
+  reason: string;
+  target_discovery_kinds: DiscoveryResourceKind[];
+  target_discovery_sources: DiscoverySourceId[];
+}
+
+/**
+ * Untrusted AI-generated analysis contract validated via Zod before entering Phase 2.
+ * Never carries URLs, executable setup commands, versions, ratings, or verified
+ * agent-compatibility claims.
+ */
+export interface AiProjectAnalysis {
+  project_summary: string;
+  project_domain: string | null;
+  project_type: string | null;
+  functional_requirements: AnalyzedRequirementItem[];
+  non_functional_requirements: AnalyzedRequirementItem[];
+  technical_constraints: AnalyzedRequirementItem[];
+  required_capabilities: AnalyzedCapability[];
+  architecture_considerations: AnalyzedRequirementItem[];
+  important_assumptions: string[];
+  ambiguities: string[];
+  discovery_queries: DiscoverySearchQuery[];
+}
+
+export interface ProjectAnalysisResponse {
+  analysis_mode: Phase3AnalysisMode;
+  model_id: string | null;
+  analysis: AiProjectAnalysis | null;
+  fallback_reason: GeminiFallbackReason | null;
+  message: string | null;
+  analyzed_at: string;
+}
+
+export interface IntegratedIntelligenceResult extends Omit<IntelligenceRunResult, 'analysis_mode' | 'model_id'> {
+  analysis_mode: Phase3AnalysisMode;
+  model_id: string | null;
+  db_analysis_mode: DbAnalysisMode;
+  fallback_reason: GeminiFallbackReason | null;
+  ai_analysis: AiProjectAnalysis;
+  discovery_queries_used: DiscoverySearchQuery[];
+}
+
 export interface IntelligenceInputConstraints {
   open_source_only?: boolean;
   local_first?: boolean;
@@ -382,6 +470,10 @@ export interface IntelligenceOptions {
   minRelevanceScore?: number;
   includeDiscovery?: boolean;
   bucketCaps?: Partial<Record<IntelligenceBucket, number>>;
+  /** Optional pre-validated capabilities from Phase 3 AI analysis */
+  externalCapabilities?: ExtractedCapability[];
+  /** Optional pre-validated discovery query terms from Phase 3 AI analysis */
+  externalDiscoveryQueries?: DiscoverySearchQuery[];
 }
 
 export function isOpenSourceRecommendation(item: Pick<RecommendationItem, 'compatibility_tags' | 'metadata'>): boolean {

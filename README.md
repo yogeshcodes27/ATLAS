@@ -16,8 +16,9 @@ DevAtlas helps developers collect, organize, understand, and act on technical re
 | GitHub README Caching (`resource_readmes`) & Multi-Label Auto-Classification | Implemented |
 | Multi-Source Discovery Engine (6 Connectors + Non-README Content Storage) | Implemented |
 | **Project Intelligence — Phase 1** (`20261224000000_project_intelligence.sql`) | **Draft / Statically Reviewed** *(not yet applied to live Supabase)* |
-| **Project Intelligence — Phase 2** (`src/lib/intelligence/` Deterministic Engine) | **Implemented & Unit-Tested (`12/12` passing)** |
-| **Project Intelligence — Phase 3+** (AI Analysis Edge Function & `/intelligence` UI) | Planned *(not yet started)* |
+| **Project Intelligence — Phase 2** (`src/lib/intelligence/` Deterministic Engine) | **Implemented & Unit-Tested (`15/15` passing)** |
+| **Project Intelligence — Phase 3** (Gemini Edge Function + AI Client/Bridge) | **Implemented & Unit-Tested (`13/13` passing)** *(live Gemini key/deploy pending; Deno CLI not installed locally)* |
+| **Project Intelligence — Phase 4+** (`/intelligence` UI & Workspace Wiring) | Planned *(not yet started)* |
 
 ---
 
@@ -121,7 +122,8 @@ C:\ATLAS\
 │   └── types/               # Database & domain TypeScript interfaces
 ├── supabase/
 │   ├── functions/
-│   │   └── producthunt-search/   # Server-side proxy keeping API tokens private
+│   │   ├── producthunt-search/              # Server-side proxy keeping API tokens private
+│   │   └── project-intelligence-analyze/    # JWT-verified Gemini Flash analysis proxy (fallback-safe)
 │   └── migrations/
 │       ├── 20261221000000_initial_schema.sql
 │       ├── 20261222000000_readme_and_classification.sql
@@ -194,7 +196,7 @@ Open `http://localhost:5173`.
 | `npm run typecheck` | Run TypeScript type check (`tsc --noEmit`) |
 | `npm run build` | Type-check and build production bundle (`tsc -b && vite build`) |
 | `npm run preview` | Preview the built production bundle |
-| `node --import ./tests/ts-alias-loader.mjs --test tests/intelligence.test.ts` | Run Phase 2 deterministic unit tests (`12/12` passing) |
+| `node --import ./tests/ts-alias-loader.mjs --test tests/intelligence.test.ts tests/intelligence-ai.test.ts` | Run Phase 2 & Phase 3 deterministic + AI/fallback unit tests (`28/28` passing) |
 | `npm run test:e2e` | Run Playwright E2E responsive/theme tests |
 
 ---
@@ -217,7 +219,8 @@ Open `http://localhost:5173`.
 - [x] Multi-source discovery engine (6 connectors + non-README content storage)
 - [x] Project Intelligence Phase 1: Additive SQL migration & verified registry seed *(draft, static review complete)*
 - [x] Project Intelligence Phase 2: Deterministic intelligence engine & unit test suite
+- [x] Project Intelligence Phase 3: Server-side Gemini Edge Function (`project-intelligence-analyze`), Zod validation, AI client & deterministic fallback bridge *(live Gemini secret/deploy pending)*
 - [ ] Apply & live-verify Phase 1 migration on Supabase
-- [ ] Project Intelligence Phase 3: Server-side AI analysis Edge Function (JWT + Zod + deterministic fallback)
+- [ ] Deploy & live-verify `project-intelligence-analyze` Edge Function with `GEMINI_API_KEY`
 - [ ] Project Intelligence Phase 4: `/intelligence` UI & Workspace integration
 - [ ] Project Intelligence Phase 5: End-to-end verification & acceptance testing

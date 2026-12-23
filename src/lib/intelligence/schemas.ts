@@ -185,6 +185,288 @@ function hasSafeCommands(
   );
 }
 
+export const REQUIREMENT_ORIGINS = ['user_provided', 'ai_inferred', 'assumption'] as const;
+export const PHASE3_ANALYSIS_MODES = ['gemini', 'deterministic_fallback'] as const;
+export const GEMINI_FALLBACK_REASONS = [
+  'missing_config',
+  'unauthenticated',
+  'network_error',
+  'timeout',
+  'rate_limited',
+  'provider_error',
+  'malformed_json',
+  'schema_invalid',
+  'empty_response',
+] as const;
+
+export const DISCOVERY_RESOURCE_KINDS = [
+  'repo',
+  'model',
+  'dataset',
+  'space',
+  'paper',
+  'tool',
+  'discussion',
+  'docs',
+] as const;
+
+export const DISCOVERY_SOURCE_IDS = [
+  'github',
+  'huggingface',
+  'openalex',
+  'crossref',
+  'stackexchange',
+  'producthunt',
+] as const;
+
+const QUERY_STOPWORDS = new Set([
+  'a', 'an', 'the', 'for', 'to', 'of', 'in', 'on', 'with', 'and', 'or',
+  'is', 'are', 'be', 'as', 'at', 'by', 'from', 'it', 'this', 'that',
+  'app', 'project', 'tool', 'tools', 'best', 'good', 'something', 'stuff',
+]);
+
+const URL_IN_TEXT_RE = /https?:\/\/|www\./i;
+
+export const isMeaningfulSearchQuery = (raw: string): boolean => {
+  const trimmed = raw.trim();
+  if (trimmed.length < 3 || trimmed.length > 200) return false;
+  if (URL_IN_TEXT_RE.test(trimmed)) return false;
+  const tokens = trimmed
+    .toLowerCase()
+    .split(/[^a-z0-9+#.-]+/)
+    .filter((t) => t.length >= 2 && !QUERY_STOPWORDS.has(t));
+  return tokens.length >= 1;
+};
+
+const ORIGIN_PRIORITY: Record<(typeof REQUIREMENT_ORIGINS)[number], number> = {
+  user_provided: 3,
+  ai_inferred: 2,
+  assumption: 1,
+};
+
+const CAP_PRIORITY_RANK: Record<'required' | 'recommended' | 'optional', number> = {
+  required: 3,
+  recommended: 2,
+  optional: 1,
+};
+
+const safeShortText = (max: number) =>
+  z
+    .string()
+    .transform((v) => v.trim())
+    .refine((v) => v.length >= 1 && v.length <= max, `Text must be 1..${max} characters`);
+
+const nullableShortText = (max: number) =>
+  z
+    .string()
+    .transform((v) => v.trim())
+    .refine((v) => v.length <= max, `Text must be at most ${max} characters`)
+    .transform((v) => (v.length === 0 ? null : v))
+    .nullable();
+
+export const analyzedRequirementItemSchema = z
+  .object({
+    text: safeShortText(400),
+    origin: z.enum(REQUIREMENT_ORIGINS),
+    category: z.string().trim().min(1).max(60).optional(),
+  })
+  .strict();
+
+export const analyzedCapabilitySchema = z
+  .object({
+    id: z.string().trim().min(1).max(80).regex(/^[a-z0-9][a-z0-9_-]*$/i),
+    label: safeShortText(120),
+    bucket: z.enum(INTELLIGENCE_BUCKETS),
+    priority: z.enum(['required', 'recommended', 'optional']),
+    origin: z.enum(REQUIREMENT_ORIGINS),
+    match_terms: z.array(safeShortText(60)).min(1).max(12),
+    required_evidence_terms: z.array(safeShortText(60)).max(6).default([]),
+    reason: safeShortText(400),
+  })
+  .strict();
+
+export const discoverySearchQuerySchema = z
+  .object({
+    bucket: z.enum(INTELLIGENCE_BUCKETS),
+    query: z
+      .string()
+      .transform((v) => v.trim().replace(/\s+/g, ' '))
+      .refine(
+        isMeaningfulSearchQuery,
+        'Search query must be meaningful (3..200 chars, non-stopword, no URLs)',
+      ),
+    reason: safeShortText(300),
+    target_discovery_kinds: z.array(z.enum(DISCOVERY_RESOURCE_KINDS)).max(6).default([]),
+    target_discovery_sources: z.array(z.enum(DISCOVERY_SOURCE_IDS)).max(6).default([]),
+  })
+  .strict();
+
+/**
+ * Strict schema for untrusted Gemini structured analysis payloads.
+ * `.strict()` rejects any hallucinated verification fields such as `url`,
+ * `source_url`, `setup_command`, `stars`, `quality_score`, or `verified`.
+ */
+export const rawGeminiAnalysisSchema = z
+  .object({
+    project_summary: safeShortText(800),
+    project_domain: nullableShortText(80),
+    project_type: nullableShortText(80),
+    functional_requirements: z.array(analyzedRequirementItemSchema).max(20).default([]),
+    non_functional_requirements: z.array(analyzedRequirementItemSchema).max(15).default([]),
+    technical_constraints: z.array(analyzedRequirementItemSchema).max(15).default([]),
+    required_capabilities: z.array(analyzedCapabilitySchema).max(20).default([]),
+    architecture_considerations: z.array(analyzedRequirementItemSchema).max(15).default([]),
+    important_assumptions: z.array(safeShortText(300)).max(15).default([]),
+    ambiguities: z.array(safeShortText(300)).max(15).default([]),
+    discovery_queries: z.array(discoverySearchQuerySchema).max(12).default([]),
+  })
+  .strict();
+
+function normalizeTermList(terms: string[], max: number): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const term of terms) {
+    const clean = term.trim().toLowerCase();
+    if (!clean || seen.has(clean)) continue;
+    seen.add(clean);
+    out.push(clean);
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+export function normalizeAiProjectAnalysis(
+  raw: z.infer<typeof rawGeminiAnalysisSchema>,
+) {
+  // Normalize duplicate capabilities by (bucket, normalized label) OR normalized id
+  const capMap = new Map<string, z.infer<typeof analyzedCapabilitySchema>>();
+  const idToKey = new Map<string, string>();
+
+  for (const cap of raw.required_capabilities) {
+    const normId = cap.id.trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-');
+    const labelKey = `${cap.bucket}::${cap.label.trim().toLowerCase().replace(/\s+/g, ' ')}`;
+    const existingKey = idToKey.get(normId) ?? (capMap.has(labelKey) ? labelKey : undefined);
+
+    if (existingKey) {
+      const existing = capMap.get(existingKey)!;
+      const mergedTerms = normalizeTermList([...existing.match_terms, ...cap.match_terms], 12);
+      const mergedEvidence = normalizeTermList(
+        [...existing.required_evidence_terms, ...cap.required_evidence_terms],
+        6,
+      );
+      const bestPriority =
+        CAP_PRIORITY_RANK[cap.priority] > CAP_PRIORITY_RANK[existing.priority]
+          ? cap.priority
+          : existing.priority;
+      const bestOrigin =
+        ORIGIN_PRIORITY[cap.origin] > ORIGIN_PRIORITY[existing.origin]
+          ? cap.origin
+          : existing.origin;
+      capMap.set(existingKey, {
+        ...existing,
+        priority: bestPriority,
+        origin: bestOrigin,
+        match_terms: mergedTerms,
+        required_evidence_terms: mergedEvidence,
+        reason: existing.reason.length >= cap.reason.length ? existing.reason : cap.reason,
+      });
+      idToKey.set(normId, existingKey);
+      continue;
+    }
+
+    capMap.set(labelKey, {
+      ...cap,
+      id: normId,
+      match_terms: normalizeTermList(cap.match_terms, 12),
+      required_evidence_terms: normalizeTermList(cap.required_evidence_terms, 6),
+    });
+    idToKey.set(normId, labelKey);
+  }
+
+  // Deduplicate discovery queries by (bucket, lowercase query)
+  const querySeen = new Set<string>();
+  const dedupedQueries: z.infer<typeof discoverySearchQuerySchema>[] = [];
+  for (const q of raw.discovery_queries) {
+    const key = `${q.bucket}::${q.query.toLowerCase()}`;
+    if (querySeen.has(key)) continue;
+    querySeen.add(key);
+    dedupedQueries.push({
+      ...q,
+      target_discovery_kinds: Array.from(new Set(q.target_discovery_kinds)),
+      target_discovery_sources: Array.from(new Set(q.target_discovery_sources)),
+    });
+  }
+
+  const dedupeStrings = (arr: string[]) => {
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (const s of arr) {
+      const k = s.trim().toLowerCase();
+      if (!k || seen.has(k)) continue;
+      seen.add(k);
+      out.push(s.trim());
+    }
+    return out;
+  };
+
+  return {
+    project_summary: raw.project_summary,
+    project_domain: raw.project_domain,
+    project_type: raw.project_type,
+    functional_requirements: raw.functional_requirements,
+    non_functional_requirements: raw.non_functional_requirements,
+    technical_constraints: raw.technical_constraints,
+    required_capabilities: Array.from(capMap.values()),
+    architecture_considerations: raw.architecture_considerations,
+    important_assumptions: dedupeStrings(raw.important_assumptions),
+    ambiguities: dedupeStrings(raw.ambiguities),
+    discovery_queries: dedupedQueries,
+  };
+}
+
+export type ParseGeminiResult =
+  | { ok: true; analysis: ReturnType<typeof normalizeAiProjectAnalysis> }
+  | { ok: false; reason: 'empty_response' | 'malformed_json' | 'schema_invalid'; message: string };
+
+const MAX_GEMINI_JSON_BYTES = 128 * 1024;
+
+/**
+ * Parse and strictly validate raw JSON text returned by Gemini before it can
+ * enter the deterministic intelligence engine.
+ */
+export function parseAndNormalizeGeminiAnalysis(rawText: string | null | undefined): ParseGeminiResult {
+  if (typeof rawText !== 'string' || rawText.trim().length === 0) {
+    return { ok: false, reason: 'empty_response', message: 'Gemini returned an empty response.' };
+  }
+  if (rawText.length > MAX_GEMINI_JSON_BYTES) {
+    return { ok: false, reason: 'schema_invalid', message: 'Gemini response exceeded maximum allowed size.' };
+  }
+
+  let parsedJson: unknown;
+  try {
+    parsedJson = JSON.parse(rawText);
+  } catch {
+    return { ok: false, reason: 'malformed_json', message: 'Gemini response was not valid JSON.' };
+  }
+
+  if (!parsedJson || typeof parsedJson !== 'object' || Array.isArray(parsedJson)) {
+    return { ok: false, reason: 'schema_invalid', message: 'Gemini response root must be a JSON object.' };
+  }
+
+  const validated = rawGeminiAnalysisSchema.safeParse(parsedJson);
+  if (!validated.success) {
+    const firstIssue = validated.error.issues[0];
+    const where = firstIssue?.path?.length ? firstIssue.path.join('.') : 'root';
+    return {
+      ok: false,
+      reason: 'schema_invalid',
+      message: `Gemini response failed schema validation at ${where}: ${firstIssue?.message ?? 'invalid value'}.`,
+    };
+  }
+
+  return { ok: true, analysis: normalizeAiProjectAnalysis(validated.data) };
+}
+
 export const publicHttpUrlSchema = z
   .string()
   .min(1)
@@ -193,6 +475,33 @@ export const publicHttpUrlSchema = z
 
 export const nonEmptyTextSchema = z.string().refine((v) => v.trim().length > 0, 'Must not be empty or whitespace');
 export const nullableNonEmptyTextSchema = nonEmptyTextSchema.nullable();
+
+export const projectAnalysisResponseSchema = z
+  .object({
+    analysis_mode: z.enum(PHASE3_ANALYSIS_MODES),
+    model_id: nullableNonEmptyTextSchema,
+    analysis: rawGeminiAnalysisSchema.nullable(),
+    fallback_reason: z.enum(GEMINI_FALLBACK_REASONS).nullable(),
+    message: nullableNonEmptyTextSchema,
+    analyzed_at: nonEmptyTextSchema,
+  })
+  .strict()
+  .superRefine((val, ctx) => {
+    if (val.analysis_mode === 'deterministic_fallback' && val.model_id !== null) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['model_id'],
+        message: 'model_id must be null when analysis_mode is deterministic_fallback',
+      });
+    }
+    if (val.analysis_mode === 'gemini' && (val.analysis === null || val.model_id === null)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['analysis'],
+        message: 'gemini analysis mode requires both model_id and validated analysis',
+      });
+    }
+  });
 export const sourcePlatformSchema = z.string().regex(SOURCE_PLATFORM_RE, 'Invalid source platform format');
 export const preferredAgentsSchema = z
   .array(z.enum(PREFERRED_AGENTS))
